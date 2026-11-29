@@ -328,8 +328,12 @@
     "refresh": "Atualizar dados",
     "readingUsage": "A ler a utilização do disco…"
   },
+  "drop": {
+    "hint": "Ficheiros .deb ou pastas inteiras, com todas as subpastas."
+  },
   "check": {
-    "intro": "Reveja pacotes .deb antes de os publicar: o que o reprepro e o GitHub recusariam e o que as lojas de software precisam para mostrar o programa. Nada é alterado.",
+    "dropHere": "Largue para validar os pacotes",
+    "intro":"Reveja pacotes .deb antes de os publicar: o que o reprepro e o GitHub recusariam e o que as lojas de software precisam para mostrar o programa. Nada é alterado.",
     "clear": "Limpar",
     "working": "A verificar os pacotes…",
     "noneFound": "Não foi encontrado nenhum pacote .deb aí.",
@@ -443,7 +447,9 @@
     }
   },
   "send": {
-    "selectRepo": "Repositório de destino",
+    "dropHere": "Largue para os adicionar ao envio para {target}",
+    "dropHereNoTarget": "Largue para os adicionar ao envio",
+    "selectRepo":"Repositório de destino",
     "submit": "Enviar proposta",
     "detailsTitle": "Detalhes da proposta",
     "titleLabel": "Título da alteração ou versão",

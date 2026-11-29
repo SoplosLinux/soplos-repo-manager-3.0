@@ -191,9 +191,28 @@
   </screenshots>
 
   <releases>
+    <release version="3.0.0-1" date="2026-11-29">
+      <description>
+        <p>Packages, Check and Send share a large drop zone that covers the section of the page while files are dragged over the window and says what dropping there does.</p>
+        <p xml:lang="es">Paquetes, Validar y Enviar comparten una zona de soltar grande que cubre la sección de la página mientras se arrastran archivos e indica qué se hará al soltarlos.</p>
+        <p xml:lang="fr">Paquets, Vérifier et Envoyer partagent une grande zone de dépôt qui couvre la section de la page pendant que des fichiers sont glissés et indique ce que fera le dépôt.</p>
+        <p xml:lang="de">Pakete, Prüfen und Senden teilen sich eine große Ablagezone, die beim Ziehen von Dateien den Inhaltsbereich der Seite bedeckt und angibt, was das Ablegen bewirkt.</p>
+        <p xml:lang="pt">Pacotes, Validar e Enviar partilham uma grande zona de largada que cobre a secção da página enquanto se arrastam ficheiros e indica o que acontece ao largá-los.</p>
+        <p xml:lang="it">Pacchetti, Controlla e Invia condividono una grande area di rilascio che copre la sezione della pagina mentre si trascinano i file e indica cosa succede al rilascio.</p>
+        <p xml:lang="ro">Pachete, Validare și Trimitere au aceeași zonă mare de plasare, care acoperă secțiunea paginii în timp ce se trag fișiere și arată ce se întâmplă la eliberare.</p>
+        <p xml:lang="ru">Страницы «Пакеты», «Проверка» и «Отправка» получили общую большую зону перетаскивания: она закрывает раздел страницы, пока перетаскиваются файлы, и показывает, что произойдёт, когда их отпустить.</p>
+      </description>
+    </release>
     <release version="3.0.0" date="2026-11-18">
       <description>
         <p>First version of the rewrite, which joins Soplos Repo Manager and Soplos Packager in one program. Repositories signed with GPG and published on GitHub one change at a time, packages added from whole folders to several repositories at once, AppStream data made from the packages, Build and Check pages, proposals from a team, and GitHub tokens kept only in the keyring of the system.</p>
+        <p xml:lang="es">Primera versión de la reescritura, que une Soplos Repo Manager y Soplos Packager en un solo programa. Repositorios firmados con GPG y publicados en GitHub cambio a cambio, paquetes añadidos desde carpetas enteras a varios repositorios a la vez, datos AppStream generados a partir de los paquetes, páginas Empaquetar y Validar, propuestas de un equipo y tokens de GitHub guardados solo en el llavero del sistema.</p>
+        <p xml:lang="fr">Première version de la réécriture, qui réunit Soplos Repo Manager et Soplos Packager en un seul programme. Dépôts signés avec GPG et publiés sur GitHub un changement à la fois, paquets ajoutés depuis des dossiers entiers à plusieurs dépôts à la fois, données AppStream générées à partir des paquets, pages Construire et Vérifier, propositions d’une équipe et jetons GitHub conservés uniquement dans le trousseau du système.</p>
+        <p xml:lang="de">Erste Version der Neuentwicklung, die Soplos Repo Manager und Soplos Packager in einem Programm vereint. Mit GPG signierte Repositorys, Änderung für Änderung auf GitHub veröffentlicht, Pakete aus ganzen Ordnern in mehrere Repositorys gleichzeitig, aus den Paketen erzeugte AppStream-Daten, die Seiten Paketbau und Prüfen, Vorschläge eines Teams und GitHub-Token nur im Schlüsselbund des Systems.</p>
+        <p xml:lang="pt">Primeira versão da reescrita, que junta o Soplos Repo Manager e o Soplos Packager num só programa. Repositórios assinados com GPG e publicados no GitHub uma alteração de cada vez, pacotes adicionados de pastas inteiras a vários repositórios ao mesmo tempo, dados AppStream gerados a partir dos pacotes, páginas Empacotar e Validar, propostas de uma equipa e tokens do GitHub guardados apenas no porta-chaves do sistema.</p>
+        <p xml:lang="it">Prima versione della riscrittura, che unisce Soplos Repo Manager e Soplos Packager in un solo programma. Repository firmati con GPG e pubblicati su GitHub una modifica alla volta, pacchetti aggiunti da cartelle intere a più repository insieme, dati AppStream generati dai pacchetti, pagine Pacchettizza e Controlla, proposte di un team e token di GitHub conservati solo nel portachiavi del sistema.</p>
+        <p xml:lang="ro">Prima versiune a rescrierii, care reunește Soplos Repo Manager și Soplos Packager într-un singur program. Depozite semnate cu GPG și publicate pe GitHub câte o modificare, pachete adăugate din dosare întregi în mai multe depozite deodată, date AppStream generate din pachete, paginile de împachetare și validare, propuneri de la o echipă și token-uri GitHub păstrate doar în inelul de chei al sistemului.</p>
+        <p xml:lang="ru">Первая версия переписанной программы, объединяющей Soplos Repo Manager и Soplos Packager. Репозитории с подписью GPG, публикуемые на GitHub по одному изменению, добавление пакетов из целых папок сразу в несколько репозиториев, данные AppStream, создаваемые из пакетов, страницы сборки и проверки, предложения команды и токены GitHub, хранящиеся только в связке ключей системы.</p>
       </description>
     </release>
   </releases>
