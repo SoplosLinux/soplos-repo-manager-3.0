@@ -21,6 +21,7 @@
   import { cancelJob } from "../lib/jobs";
   import { activeRepo } from "../lib/repoStore";
   import { type DebCheck, type CheckLevel, formatSize, queuedPaths } from "../lib/packages";
+  import DropZone from "../components/DropZone.svelte";
 
   const navigate = getContext<(id: string) => void>("navigate");
 
@@ -113,7 +114,7 @@
 </script>
 
 <div class="relative">
-  <div class="sticky top-0 z-10 bg-dark pb-3 pt-1 -mx-7 px-7 border-b border-border flex flex-wrap items-center gap-2 mb-4">
+  <div data-page-toolbar class="sticky top-0 z-10 bg-dark pb-3 pt-1 -mx-7 px-7 border-b border-border flex flex-wrap items-center gap-2 mb-4">
     <p class="flex-1 min-w-[15rem] text-[0.78rem] text-text-muted">{$_("check.intro")}</p>
     {#if results.length}
       <button class={button} disabled={busy} on:click={() => { results = []; open = new Set(); lintianOpen = new Set(); }}>
@@ -157,7 +158,7 @@
   {/if}
 
   {#if results.length === 0 && !busy}
-    <div class="flex flex-col items-center justify-center gap-3 text-center py-14 border-2 border-dashed rounded-xl {dragging ? 'border-primary bg-primary/5' : 'border-border bg-surface/40'}">
+    <div class="flex flex-col items-center justify-center gap-3 text-center py-14 border-2 border-dashed rounded-xl border-border bg-surface/40">
       <ShieldCheck size={44} class="text-text-muted" />
       <span class="text-[0.9rem] font-semibold text-text-bright">{$_("check.emptyTitle")}</span>
       <p class="text-[0.78rem] text-text-muted max-w-[440px]">{$_("check.emptyDesc")}</p>
@@ -234,3 +235,7 @@
     </div>
   {/if}
 </div>
+
+{#if dragging}
+  <DropZone icon={ShieldCheck} title={$_("check.dropHere")} />
+{/if}

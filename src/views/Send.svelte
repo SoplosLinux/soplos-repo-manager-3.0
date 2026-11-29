@@ -24,6 +24,7 @@
   import { targets, loadTargets, selectedSendTarget } from "../lib/targetStore";
   import Select from "../components/Select.svelte";
   import Modal from "../components/Modal.svelte";
+  import DropZone from "../components/DropZone.svelte";
 
   const navigate = getContext<(id: string) => void>("navigate");
 
@@ -234,14 +235,6 @@
 </script>
 
 <div class="relative flex flex-col gap-5">
-  {#if dragging}
-    <div class="fixed inset-0 z-50 bg-dark/85 backdrop-blur-sm flex flex-col items-center justify-center gap-3 pointer-events-none">
-      <UploadCloud size={54} class="text-primary animate-bounce" />
-      <span class="text-text-bright font-semibold text-base">{$_("packages.dropHere", { values: { repo: selectedTarget } })}</span>
-      <span class="text-text-muted text-xs">{$_("packages.dropHint")}</span>
-    </div>
-  {/if}
-
   <!-- Missing GitHub Token Banner -->
   {#if !hasToken}
     <div class="rounded-lg border border-warning/40 bg-warning/10 p-4 flex flex-col gap-3">
@@ -269,7 +262,7 @@
   <!-- Sticky toolbar: one row while the shortened destination and the buttons
        fit; two cells side by side when they do not. -->
   <div
-    class="send-bar sticky top-0 z-10 bg-dark pb-3 pt-1 -mx-7 px-7 border-b border-border"
+    data-page-toolbar class="send-bar sticky top-0 z-10 bg-dark pb-3 pt-1 -mx-7 px-7 border-b border-border"
     class:send-bar--wide={wide}
     bind:this={barEl}
   >
@@ -489,3 +482,10 @@
   </div>
   {/if}
 </div>
+
+{#if dragging}
+  <DropZone
+    icon={UploadCloud}
+    title={selectedTarget ? $_("send.dropHere", { values: { target: selectedTarget } }) : $_("send.dropHereNoTarget")}
+  />
+{/if}

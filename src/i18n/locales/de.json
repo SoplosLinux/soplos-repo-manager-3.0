@@ -328,8 +328,12 @@
     "refresh": "Daten aktualisieren",
     "readingUsage": "Speicherbelegung wird gelesen…"
   },
+  "drop": {
+    "hint": ".deb-Dateien oder ganze Ordner mit allen Unterordnern."
+  },
   "check": {
-    "intro": ".deb-Pakete vor der Veröffentlichung prüfen: was reprepro und GitHub ablehnen würden und was Softwarecenter brauchen, um das Programm anzuzeigen. Es wird nichts geändert.",
+    "dropHere": "Loslassen, um die Pakete zu prüfen",
+    "intro":".deb-Pakete vor der Veröffentlichung prüfen: was reprepro und GitHub ablehnen würden und was Softwarecenter brauchen, um das Programm anzuzeigen. Es wird nichts geändert.",
     "clear": "Leeren",
     "working": "Die Pakete werden geprüft…",
     "noneFound": "Dort wurden keine .deb-Pakete gefunden.",
@@ -443,7 +447,9 @@
     }
   },
   "send": {
-    "selectRepo": "Ziel-Repository",
+    "dropHere": "Loslassen, um sie zur Sendung an {target} hinzuzufügen",
+    "dropHereNoTarget": "Loslassen, um sie zur Sendung hinzuzufügen",
+    "selectRepo":"Ziel-Repository",
     "submit": "Vorschlag einreichen",
     "detailsTitle": "Vorschlagsdetails",
     "titleLabel": "Titel der Änderung oder Version",

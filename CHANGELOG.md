@@ -2,6 +2,25 @@
 
 All notable changes to Soplos Repo Manager are documented in this file.
 
+## [3.0.0-1] - 2026-11-29
+
+### Changed
+
+- Packages, Check and Send share one drop zone: while files are dragged over
+  the window, the section of the page under its buttons is blurred and a large
+  dashed orange frame over it says what dropping there does (and, in Packages
+  and Send, to which repository or destination). The sidebar, the banner and
+  the buttons stay in sight.
+
+### Fixed
+
+- In Packages the drop zone was a small card in the middle of the window, which
+  the icon being dragged could cover.
+- In Check, once there were results, nothing showed that files could still be
+  dropped.
+- The corner of the window showed the Debian revision of a version without a
+  stage ("3.0.0-1"). It now shows "3.0.0"; About still shows the whole version.
+
 ## [3.0.0] - 2026-11-18
 
 First stable release.

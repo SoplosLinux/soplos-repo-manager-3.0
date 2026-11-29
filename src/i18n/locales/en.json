@@ -328,8 +328,12 @@
     "refresh": "Refresh data",
     "readingUsage": "Reading the disk usage…"
   },
+  "drop": {
+    "hint": ".deb files or whole folders, with all their subfolders."
+  },
   "check": {
-    "intro": "Look at .deb packages before publishing them: what reprepro and GitHub would refuse, and what software centers need to show the program. Nothing is changed.",
+    "dropHere": "Drop to check the packages",
+    "intro":"Look at .deb packages before publishing them: what reprepro and GitHub would refuse, and what software centers need to show the program. Nothing is changed.",
     "clear": "Clear",
     "working": "Checking the packages…",
     "noneFound": "No .deb packages were found there.",
@@ -443,7 +447,9 @@
     }
   },
   "send": {
-    "selectRepo": "Target repository",
+    "dropHere": "Drop to add them to what is sent to {target}",
+    "dropHereNoTarget": "Drop to add them to what is sent",
+    "selectRepo":"Target repository",
     "submit": "Submit proposal",
     "detailsTitle": "Proposal details",
     "titleLabel": "Title of change or version",

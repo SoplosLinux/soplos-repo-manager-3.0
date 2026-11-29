@@ -328,8 +328,12 @@
     "refresh": "Actualizare date",
     "readingUsage": "Se citește utilizarea discului…"
   },
+  "drop": {
+    "hint": "Fișiere .deb sau dosare întregi, cu toate subdosarele."
+  },
   "check": {
-    "intro": "Verificați pachetele .deb înainte de a le publica: ce ar refuza reprepro și GitHub și ce le trebuie centrelor de software pentru a afișa programul. Nu se modifică nimic.",
+    "dropHere": "Eliberează pentru a verifica pachetele",
+    "intro":"Verificați pachetele .deb înainte de a le publica: ce ar refuza reprepro și GitHub și ce le trebuie centrelor de software pentru a afișa programul. Nu se modifică nimic.",
     "clear": "Golește",
     "working": "Se verifică pachetele…",
     "noneFound": "Nu s-a găsit niciun pachet .deb acolo.",
@@ -443,7 +447,9 @@
     }
   },
   "send": {
-    "selectRepo": "Depozit țintă",
+    "dropHere": "Eliberează pentru a le adăuga la trimiterea către {target}",
+    "dropHereNoTarget": "Eliberează pentru a le adăuga la trimitere",
+    "selectRepo":"Depozit țintă",
     "submit": "Trimite propunerea",
     "detailsTitle": "Detalii despre propunere",
     "titleLabel": "Titlul modificării sau versiunii",

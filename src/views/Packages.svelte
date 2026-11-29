@@ -30,6 +30,7 @@
     queuedPaths,
   } from "../lib/packages";
   import Modal from "../components/Modal.svelte";
+  import DropZone from "../components/DropZone.svelte";
   import SearchInput from "../components/SearchInput.svelte";
 
   let list: PackageList | null = null;
@@ -316,7 +317,7 @@
 
 <div class="relative">
   <!-- The search keeps room for its whole text in every language; on a narrow window the buttons go to a second row. -->
-  <div class="sticky top-0 z-10 bg-dark pb-3 pt-1 -mx-7 px-7 border-b border-border flex flex-wrap items-center gap-2 mb-4">
+  <div data-page-toolbar class="sticky top-0 z-10 bg-dark pb-3 pt-1 -mx-7 px-7 border-b border-border flex flex-wrap items-center gap-2 mb-4">
     <div class="flex-1 min-w-[15.5rem]">
       <SearchInput bind:value={filter} placeholder={$_("packages.search")} />
     </div>
@@ -454,18 +455,7 @@
 </div>
 
 {#if dragging && list}
-  <div
-    class="fixed inset-0 z-40 grid place-items-center bg-black/50 pointer-events-none"
-  >
-    <div
-      class="px-10 py-8 rounded-xl border-2 border-dashed border-primary bg-surface text-center"
-    >
-      <FolderPlus size={40} class="text-primary mx-auto mb-2" />
-      <p class="text-text-bright font-semibold text-[0.95rem]">
-        {$_("packages.dropHere", { values: { repo: list.repo } })}
-      </p>
-    </div>
-  </div>
+  <DropZone icon={FolderPlus} title={$_("packages.dropHere", { values: { repo: list.repo } })} />
 {/if}
 
 {#if showRepublishConfirm && list}

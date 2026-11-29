@@ -328,8 +328,12 @@
     "refresh": "Actualiser les données",
     "readingUsage": "Lecture de l’occupation du disque…"
   },
+  "drop": {
+    "hint": "Des fichiers .deb ou des dossiers entiers, avec tous leurs sous-dossiers."
+  },
   "check": {
-    "intro": "Examinez des paquets .deb avant de les publier : ce que reprepro et GitHub refuseraient et ce dont les logithèques ont besoin pour afficher le programme. Rien n’est modifié.",
+    "dropHere": "Déposez pour vérifier les paquets",
+    "intro":"Examinez des paquets .deb avant de les publier : ce que reprepro et GitHub refuseraient et ce dont les logithèques ont besoin pour afficher le programme. Rien n’est modifié.",
     "clear": "Effacer",
     "working": "Vérification des paquets…",
     "noneFound": "Aucun paquet .deb n’a été trouvé ici.",
@@ -443,7 +447,9 @@
     }
   },
   "send": {
-    "selectRepo": "Dépôt cible",
+    "dropHere": "Déposez pour les ajouter à l’envoi vers {target}",
+    "dropHereNoTarget": "Déposez pour les ajouter à l’envoi",
+    "selectRepo":"Dépôt cible",
     "submit": "Envoyer la proposition",
     "detailsTitle": "Détails de la proposition",
     "titleLabel": "Titre de la modification ou version",
