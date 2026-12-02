@@ -28,6 +28,9 @@
   };
 
   $: hasConfirm = variant !== "info";
+  // A dialog that removes or warns puts the focus on Cancel, so Enter does not
+  // confirm it by mistake.
+  $: safeFocus = variant === "danger" || variant === "warning";
   $: confirmClass =
     variant === "danger"
       ? "bg-danger hover:bg-danger/85 text-text-bright"
@@ -42,7 +45,7 @@
   // software-rendered WebKitGTK used in VMs.
   function onKeydown(e: KeyboardEvent) {
     if (e.key === "Escape") onClose();
-    else if (e.key === "Enter" && e.target === e.currentTarget) accept();
+    else if (e.key === "Enter" && e.target === e.currentTarget && !safeFocus) accept();
   }
 </script>
 
@@ -83,6 +86,7 @@
         {#if hasConfirm}
           <button
             class="px-4 py-2 rounded border border-border text-text hover:bg-surface-2 text-[0.85rem]"
+            use:autofocus={safeFocus}
             on:click={onClose}
           >
             {cancelLabel || $_("common.cancel")}
@@ -90,7 +94,7 @@
         {/if}
         <button
           class="px-5 py-2 rounded text-[0.85rem] font-semibold disabled:opacity-40 disabled:pointer-events-none {hasConfirm ? confirmClass : 'bg-primary hover:bg-primary-hover text-text-bright'}"
-          use:autofocus
+          use:autofocus={!safeFocus}
           disabled={confirmDisabled}
           on:click={accept}
         >

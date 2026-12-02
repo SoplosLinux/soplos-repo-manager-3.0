@@ -5,6 +5,8 @@
   import { api } from "../lib/api";
   import { progress } from "../lib/progress";
   import { type SigningKey, type ImportResult, groupFingerprint, expiresSoon } from "../lib/gpg";
+  import Modal from "../components/Modal.svelte";
+  import Select from "../components/Select.svelte";
 
   // The cards start folded: name, e-mail and badges. The arrow opens the details and the buttons.
   let open = new Set<string>();
@@ -12,8 +14,6 @@
     open.has(fingerprint) ? open.delete(fingerprint) : open.add(fingerprint);
     open = open;
   }
-  import Modal from "../components/Modal.svelte";
-  import Select from "../components/Select.svelte";
 
   let keys: SigningKey[] = [];
   let loading = true;

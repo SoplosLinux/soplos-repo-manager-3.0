@@ -27,15 +27,22 @@ export interface RepoList {
 
 export const ARCHITECTURES = ["amd64", "arm64", "i386", "armhf"];
 
-/** Whether `reference` (a long ID or a fingerprint) names the key with this fingerprint. */
+/**
+ * Whether `reference` (a long ID or a fingerprint) names the key with this
+ * fingerprint. A short ID is never accepted, as in `names_key` of gpg.rs: it
+ * could match more than one key.
+ */
 export function namesKey(reference: string, fingerprint: string): boolean {
   const r = reference.trim().toUpperCase();
-  return r !== "" && fingerprint.toUpperCase().endsWith(r);
+  return r.length >= 16 && fingerprint.toUpperCase().endsWith(r);
 }
 
-/** Whether two references (IDs or fingerprints) can be the same key. */
+/**
+ * Whether two references (IDs or fingerprints) can be the same key. A short ID
+ * is never accepted, for the same reason as in `namesKey`.
+ */
 export function sameKey(a: string, b: string): boolean {
   const x = a.trim().toUpperCase();
   const y = b.trim().toUpperCase();
-  return x !== "" && y !== "" && (x.endsWith(y) || y.endsWith(x));
+  return x.length >= 16 && y.length >= 16 && (x.endsWith(y) || y.endsWith(x));
 }

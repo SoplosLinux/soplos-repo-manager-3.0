@@ -422,8 +422,7 @@ pub struct Maintainer {
 }
 
 fn maintainer_file() -> PathBuf {
-    let base = std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join(".config"));
-    base.join("org.soplos.repomanager").join("maintainer.json")
+    super::repos::config_home().join("org.soplos.repomanager").join("maintainer.json")
 }
 
 #[tauri::command(async)]

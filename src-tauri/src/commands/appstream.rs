@@ -475,7 +475,7 @@ pub fn regenerate(dir: &Path, repo: &Repo, packages: &[String]) -> Result<Vec<St
     let dep11 = dir.join("dists").join(&layout.codename).join(&component_name).join("dep11");
     fs::create_dir_all(&dep11).map_err(|e| e.to_string())?;
 
-    let origin = super::repos::conf_value(dir, "Origin").unwrap_or_else(|| repo.name.clone());
+    let origin = repos::conf_field(dir, "Origin").unwrap_or_else(|| repo.name.clone());
     let time = run("date", &["-u", "+%Y%m%dT%H%M%S"], None, None, TIMEOUT).map(|r| r.stdout.trim().to_string()).unwrap_or_default();
     let mut text = format!("---\nFile: DEP-11\nVersion: '1.0'\nOrigin: {}\nMediaBaseUrl: {}\nTime: {time}\n", q(&origin), q(&media_base_url(repo)));
     let mut with_icons: Vec<String> = Vec::new();

@@ -187,7 +187,7 @@
     "copySources": "Copier l'adresse"
   },
   "packages": {
-    "search": "Rechercher des paquets",
+    "search": "Rechercher",
     "columns": {
       "name": "Nom",
       "version": "Version",
@@ -212,8 +212,6 @@
     "publishTo": "Les ajouter à",
     "otherRepos": "Les états ci-dessus sont ceux de {repo}. Chaque autre dépôt ne reçoit que les paquets qu'il n'a pas dans la même version ou une plus récente.",
     "noGit": "{repos} : pas d'adresse Git, il est donc mis à jour sur cet ordinateur sans être publié. Configure-la dans Dépôts.",
-    "historyWarning": "{repos} : cette première fois, son historique Git est remplacé par les fichiers actuels, en un seul commit. apt ne le remarque pas ; quiconque l'a cloné devra le cloner de nouveau.",
-    "historyConfirm": "Remplacer l'historique",
     "stage": {
       "adding": "{repo} : ajout de {file} ({n} sur {total})",
       "store": "{repo} : préparation des données pour les logithèques",
@@ -228,6 +226,12 @@
     "remove": "Retirer",
     "removeTitle": "Retirer {name} ?",
     "removeText": "Le paquet quitte {repo} et son fichier est supprimé du pool. Le dépôt est signé et publié de nouveau.",
+    "removeManyTitle": "Retirer {count} paquets ?",
+    "removeManyText": "Les paquets quittent {repo} et leurs fichiers sont supprimés du pool. Le dépôt est signé et publié une seule fois.",
+    "removeSelected": "Retirer la sélection ({count})",
+    "selectShown": "Sélectionner tous les paquets affichés",
+    "retired": "Anciens noyaux retirés parce qu'un plus récent est arrivé : {count}",
+    "doneWithProblems": "Terminé avec des problèmes",
     "status": {
       "new": "Nouveau",
       "upgrade": "Plus récent",
@@ -236,6 +240,8 @@
       "duplicate": "En double",
       "wrongArch": "Architecture absente du dépôt",
       "noSection": "Sans Section ni Priority : reprepro l’ignorerait",
+      "tooBig": "Dépasse les 100 Mo que GitHub accepte",
+      "olderKernel": "Noyau plus ancien : il serait retiré dès son ajout",
       "invalid": "Paquet non valide"
     },
     "republishConfirmText": "Voulez-vous regénérer les métadonnées, signer avec GPG et publier le dépôt {repo} sur Git ?"
@@ -308,7 +314,6 @@
   "cleanup": {
     "intro": "Maintenance et nettoyage du dépôt. Permet de vider les paquets existants pour repartir de zéro ou réinitialiser l'historique Git.",
     "selectRepo": "Dépôt à nettoyer",
-    "statsTitle": "Utilisation du disque",
     "poolSize": "Paquets (pool) :",
     "gitSize": "Historique Git (.git) :",
     "totalSize": "Espace disque total :",
@@ -322,7 +327,8 @@
     "deepCleanDesc": "Supprime tous les paquets du dépôt et réinitialise l'historique Git à un commit initial propre unique. Réduit l'espace disque local et distant au minimum absolu.",
     "startClean": "Exécuter le nettoyage approfondi",
     "confirmTitle": "Exécuter le nettoyage approfondi de {repo} ?",
-    "confirmText": "Cette action supprimera tous les paquets et réinitialisera l'historique Git à un commit propre vide. Le dépôt sera remis à zéro, prêt pour les nouveaux paquets.",
+    "confirmText": "Cette action supprimera tous les paquets et réinitialisera l'historique Git à un commit propre vide : tous les commits précédents disparaissent, et les propositions de l'équipe en attente perdent leur historique commun avec le dépôt, ce qui peut conduire GitHub à les fermer. Le dépôt sera remis à zéro, prêt pour les nouveaux paquets.",
+    "typeToConfirm": "Saisissez le nom du dépôt ({repo}) pour confirmer :",
     "cleaning": "Nettoyage du dépôt en cours... Veuillez patienter.",
     "success": "Nettoyage terminé avec succès.",
     "refresh": "Actualiser les données",
@@ -442,6 +448,8 @@
       "closePr": "Fermeture de la pull request #{number} sur GitHub…",
       "deleteBranch": "Suppression de la branche distante {branch}…",
       "accepted": "Proposition acceptée et publiée.",
+      "retired": "Anciens noyaux retirés ({count}) : {list}",
+      "saveCopy": "Enregistrement d'une copie des paquets dans {dir}…",
       "checkTitle": "Vérification de {count, plural, one {# paquet} other {# paquets}}",
       "checking": "Vérification {n} sur {total} : {file}"
     }
@@ -491,9 +499,11 @@
     "reasonPlaceholder": "Ex : Dépendances manquantes...",
     "acceptTitle": "Accepter la proposition #{number} ?",
     "confirmAccept": "Accepter et publier",
-    "acceptExplanation": "{count} paquets seront importés dans {repo}, signés avec GPG et publiés dans main.",
-    "cleanFirstLabel": "Vider les paquets existants avant d'importer (Nettoyage)",
-    "cleanFirstHint": "Attention : supprime TOUS les paquets du dépôt, pas seulement ceux de cette proposition, et ne garde que ceux qu'elle apporte. À cocher uniquement pour reconstruire tout le dépôt."
+    "acceptExplanation": "{count} paquets seront importés dans {repo}, signés avec GPG et publiés dans main. Le commit est attribué à la personne qui a envoyé la proposition, et les anciens noyaux des mêmes variantes sont retirés.",
+    "copyLabel": "Copie des paquets",
+    "copyNone": "Pas de copie",
+    "copyChoose": "Choisir un dossier",
+    "copyClear": "Retirer"
   },
   "accounts": {
     "noKeyringTitle": "Il n’y a pas de trousseau dans cette session",
@@ -501,18 +511,11 @@
     "title": "Comptes et authentification",
     "subtitle": "Gérez votre compte GitHub pour soumettre des paquets et collaborer avec l’équipe.",
     "goToSend": "Aller à Envoyer",
-    "connectedSuccess": "Connecté avec succès en tant que @{login}",
-    "disconnectedNotice": "Compte déconnecté et jeton supprimé.",
-    "disconnectConfirm": "Voulez-vous vraiment déconnecter votre compte GitHub et supprimer le jeton enregistré ?",
-    "testSuccess": "Connexion vérifiée avec succès en tant que @{login}",
-    "statusConnected": "Connecté",
-    "statusNotConfigured": "Non configuré",
     "publicRepos": "dépôts publics",
     "testConnection": "Tester la connexion",
     "testing": "Test de la connexion avec GitHub…",
     "connectionOk": "La connexion fonctionne : connecté en tant que {login}.",
     "connectionFailed": "La connexion a échoué : {error}",
-    "changeToken": "Changer le jeton",
     "disconnect": "Déconnecter",
     "tokenExplanation": "Pour soumettre des propositions de paquets à des dépôts distants, vous avez seulement besoin d’un Personal Access Token (classic) avec le scope \"repo\". Aucun dépôt local ni clé GPG requis.",
     "howToGetTokenTitle": "Comment obtenir votre jeton :",
@@ -552,6 +555,7 @@
     "fieldUrl": "URL Git (HTTPS ou SSH)",
     "fieldBranch": "Branche de publication",
     "fieldDesc": "Description (optionnel)",
-    "descPlaceholder": "Description facultative"
+    "descPlaceholder": "Description facultative",
+    "idTaken": "Une destination avec cet identifiant existe déjà."
   }
 }

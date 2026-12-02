@@ -13,21 +13,39 @@ use tauri::Emitter;
 pub static CURRENT_PID: AtomicU32 = AtomicU32::new(0);
 pub static IS_CANCELLED: AtomicBool = AtomicBool::new(false);
 
+/// How many cancellable commands are running now.
+static ACTIVE_SCOPES: AtomicU32 = AtomicU32::new(0);
+
 pub fn reset_cancel() {
     IS_CANCELLED.store(false, Ordering::SeqCst);
     CURRENT_PID.store(0, Ordering::SeqCst);
 }
 
-pub fn _check_cancelled() -> Result<(), String> {
-    if IS_CANCELLED.load(Ordering::SeqCst) {
-        Err("Cancelled".to_string())
-    } else {
-        Ok(())
+/// Marks a cancellable command as running. The cancel flag is reset when the
+/// first one starts and when the last one ends, however it ends. Cancelling
+/// while none is running does nothing, so the flag is never left set.
+pub struct CancelScope;
+
+impl Drop for CancelScope {
+    fn drop(&mut self) {
+        if ACTIVE_SCOPES.fetch_sub(1, Ordering::SeqCst) == 1 {
+            reset_cancel();
+        }
     }
+}
+
+pub fn cancel_scope() -> CancelScope {
+    if ACTIVE_SCOPES.fetch_add(1, Ordering::SeqCst) == 0 {
+        reset_cancel();
+    }
+    CancelScope
 }
 
 #[tauri::command]
 pub fn cancel_current_job() -> Result<(), String> {
+    if ACTIVE_SCOPES.load(Ordering::SeqCst) == 0 {
+        return Ok(());
+    }
     IS_CANCELLED.store(true, Ordering::SeqCst);
     let pid = CURRENT_PID.load(Ordering::SeqCst);
     if pid > 0 {
@@ -67,7 +85,6 @@ pub struct JobLogger {
 
 impl JobLogger {
     pub fn new(app: tauri::AppHandle, title: &str) -> Self {
-        reset_cancel();
         static COUNTER: AtomicU64 = AtomicU64::new(1);
         let id = COUNTER.fetch_add(1, Ordering::Relaxed);
         let _ = app.emit("job-start", JobStart { id, title: title.to_string() });
@@ -114,15 +131,60 @@ pub struct Run {
 
 impl Run {
     /// The last lines the program wrote to its error output, as the message
-    /// of an error.
+    /// of an error. The lines where GitHub says why it refused a push (the
+    /// codes GH001, GH002..., and the size limit of a file) go first: they are
+    /// not among the last ones, which only say that the push failed.
     pub fn error(&self, program: &str) -> String {
         let lines: Vec<&str> = self.stderr.lines().filter(|l| !l.trim().is_empty()).collect();
-        let tail = lines[lines.len().saturating_sub(3)..].join("\n");
-        if tail.is_empty() {
+        let mut shown: Vec<&str> = lines.iter().copied().filter(|l| is_refusal_line(l)).take(3).collect();
+        for line in &lines[lines.len().saturating_sub(3)..] {
+            if !shown.contains(line) {
+                shown.push(line);
+            }
+        }
+        if shown.is_empty() {
             format!("{program} failed")
         } else {
-            tail
+            shown.join("\n")
         }
+    }
+}
+
+/// A line of the output of git in which GitHub gives the reason of a refusal.
+fn is_refusal_line(line: &str) -> bool {
+    line.contains("GH00") || line.contains("file size limit") || line.contains("Large files detected")
+}
+
+#[cfg(test)]
+mod error_tests {
+    use super::*;
+
+    fn failed(stderr: &str) -> Run {
+        Run { ok: false, stdout: String::new(), stderr: stderr.to_string() }
+    }
+
+    #[test]
+    fn the_reason_of_github_comes_before_the_last_lines() {
+        let text = "remote: error: File pool/x.deb is 113.57 MB; this exceeds GitHub's file size limit of 100.00 MB\nremote: error: GH001: Large files detected.\nremote: hint 1\nremote: hint 2\nTo github.com:x/y.git\n ! [remote rejected] main -> main (pre-receive hook declined)\nerror: failed to push some refs";
+        let message = failed(text).error("git push");
+        let lines: Vec<&str> = message.lines().collect();
+        assert!(lines[0].contains("file size limit"));
+        assert!(lines[1].contains("GH001"));
+        assert!(message.contains("failed to push some refs"));
+        assert!(!message.contains("hint 1"));
+    }
+
+    #[test]
+    fn without_a_reason_it_is_the_last_three_lines() {
+        let message = failed("a\nb\nc\nd\n").error("git");
+        assert_eq!(message, "b\nc\nd");
+        assert_eq!(failed("").error("git"), "git failed");
+    }
+
+    #[test]
+    fn a_line_is_not_shown_twice() {
+        let message = failed("one\nremote: error: GH001: Large files detected.").error("git");
+        assert_eq!(message.lines().count(), 2);
     }
 }
 

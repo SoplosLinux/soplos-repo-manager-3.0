@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { _, locale } from "svelte-i18n";
-  import { Eraser, HardDrive, GitBranch, AlertTriangle, CheckCircle, RefreshCw, Sparkles } from "lucide-svelte";
+  import { Eraser, HardDrive, GitBranch, AlertTriangle, RefreshCw, Sparkles } from "lucide-svelte";
   import { api } from "../lib/api";
   import Notice from "../components/Notice.svelte";
   import { progress } from "../lib/progress";
@@ -26,6 +26,10 @@
   let notice: string | null = null;
   let confirmNormalOpen = false;
   let confirmDeepOpen = false;
+  // Emptying a repository is confirmed by typing its name.
+  let confirmName = "";
+  $: nameTyped = confirmName.trim() === selectedRepo;
+  $: if (!confirmNormalOpen && !confirmDeepOpen) confirmName = "";
 
   $: size = (bytes: number) => formatSize(bytes, $locale ?? "en");
 
@@ -115,17 +119,14 @@
   <div class="bg-surface-1 border border-border rounded-lg p-5 space-y-4">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <label for="repo-select" class="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+        <span class="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
           {$_("cleanup.selectRepo")}
-        </label>
+        </span>
         <div class="w-72">
           <Select
             options={repoOptions}
+            label={$_("cleanup.selectRepo")}
             bind:value={selectedRepo}
-            on:change={(e) => {
-              selectedRepo = e.detail;
-              loadStats(selectedRepo);
-            }}
           />
         </div>
       </div>
@@ -187,7 +188,7 @@
     </div>
   {/if}
 
-  <!-- Opción 1: Limpieza normal (optimización sin perder historial) -->
+  <!-- Normal cleanup: empties every package and keeps the history of git -->
   <div class="bg-surface-1 border border-border rounded-lg p-5 space-y-4">
     <div class="flex items-start gap-3">
       <div class="p-2 rounded-md bg-info/10 text-info shrink-0 mt-0.5">
@@ -214,7 +215,7 @@
     </div>
   </div>
 
-  <!-- Opción 2: Limpieza profunda del historial (orphan squashing) -->
+  <!-- Deep cleanup: empties every package and replaces the history with a single commit -->
   <div class="bg-surface-1 border border-border rounded-lg p-5 space-y-4">
     <div class="flex items-start gap-3">
       <div class="p-2 rounded-md bg-warning/10 text-warning shrink-0 mt-0.5">
@@ -251,6 +252,15 @@
       <p class="text-[0.85rem] text-text leading-relaxed">
         {$_("cleanup.confirmNormalText")}
       </p>
+      <label class="flex flex-col gap-1.5">
+        <span class="text-[0.8rem] text-text-muted">{$_("cleanup.typeToConfirm", { values: { repo: selectedRepo } })}</span>
+        <input
+          type="text"
+          class="w-full bg-surface-2 border border-border rounded px-3 py-2 text-[0.85rem] text-text-bright outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+          bind:value={confirmName}
+          autocomplete="off"
+        />
+      </label>
 
       <div class="flex justify-end gap-2 pt-2">
         <button
@@ -262,7 +272,8 @@
         </button>
         <button
           type="button"
-          class="px-4 py-1.5 rounded bg-primary text-primary-foreground hover:bg-primary/90 text-[0.85rem] font-medium"
+          class="px-4 py-1.5 rounded bg-primary text-primary-foreground hover:bg-primary/90 text-[0.85rem] font-medium disabled:opacity-40"
+          disabled={!nameTyped}
           on:click={runNormalCleanup}
         >
           {$_("cleanup.startNormalClean")}
@@ -281,6 +292,15 @@
       <p class="text-[0.85rem] text-text leading-relaxed">
         {$_("cleanup.confirmText")}
       </p>
+      <label class="flex flex-col gap-1.5">
+        <span class="text-[0.8rem] text-text-muted">{$_("cleanup.typeToConfirm", { values: { repo: selectedRepo } })}</span>
+        <input
+          type="text"
+          class="w-full bg-surface-2 border border-border rounded px-3 py-2 text-[0.85rem] text-text-bright outline-none focus-visible:ring-2 focus-visible:ring-danger/60"
+          bind:value={confirmName}
+          autocomplete="off"
+        />
+      </label>
 
       <div class="flex justify-end gap-2 pt-2">
         <button
@@ -292,7 +312,8 @@
         </button>
         <button
           type="button"
-          class="px-4 py-1.5 rounded bg-danger text-white hover:bg-danger/90 text-[0.85rem] font-medium"
+          class="px-4 py-1.5 rounded bg-danger text-white hover:bg-danger/90 text-[0.85rem] font-medium disabled:opacity-40"
+          disabled={!nameTyped}
           on:click={runDeepCleanup}
         >
           {$_("cleanup.startClean")}

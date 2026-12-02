@@ -71,6 +71,41 @@
     acceptTarget = pr;
   }
 
+  // A folder where the packages of an accepted proposal are copied before they
+  // go into the repository. Kept between sessions; empty means no copy.
+  const COPY_FOLDER_KEY = "soplos-repo-manager.copy-folder";
+  let copyFolder = "";
+  try {
+    copyFolder = localStorage.getItem(COPY_FOLDER_KEY) ?? "";
+  } catch {
+    copyFolder = "";
+  }
+
+  async function chooseCopyFolder() {
+    const path = await api.invoke<string | null>("pick_folder");
+    if (!path) return;
+    copyFolder = path;
+    try {
+      localStorage.setItem(COPY_FOLDER_KEY, path);
+    } catch {
+      // Without storage the folder is only kept until the window closes.
+    }
+  }
+
+  function clearCopyFolder() {
+    copyFolder = "";
+    try {
+      localStorage.removeItem(COPY_FOLDER_KEY);
+    } catch {
+      // Nothing to forget.
+    }
+  }
+
+  // The number next to Proposals in the sidebar is read again.
+  function proposalsChanged() {
+    window.dispatchEvent(new CustomEvent("proposals-changed"));
+  }
+
   async function confirmAccept() {
     if (!acceptTarget || !selectedRepo) return;
     const pr = acceptTarget;
@@ -85,6 +120,7 @@
         name: selectedRepo,
         prNumber: pr.number,
         comment: $_("proposals.acceptComment", { values: { repo: selectedRepo } }),
+        copyTo: copyFolder || null,
       });
       notice = $_("proposals.acceptedNotice", { values: { number: pr.number } });
       await loadProposals(selectedRepo);
@@ -93,6 +129,7 @@
     } finally {
       busy = false;
       progress.set(null);
+      proposalsChanged();
     }
   }
 
@@ -125,6 +162,7 @@
     } finally {
       busy = false;
       progress.set(null);
+      proposalsChanged();
     }
   }
 
@@ -278,6 +316,30 @@
       <p class="text-[0.8rem] text-text-muted">
         {$_("proposals.acceptExplanation", { values: { count: acceptTarget.files.length, repo: selectedRepo } })}
       </p>
+      <div class="flex flex-col gap-1.5 pt-1">
+        <span class="text-[0.78rem] text-text-muted">{$_("proposals.copyLabel")}</span>
+        <div class="flex items-center gap-2">
+          <span class="min-w-0 flex-1 truncate font-mono text-[0.74rem] {copyFolder ? 'text-text-bright' : 'text-text-muted'}" title={copyFolder}>
+            {copyFolder || $_("proposals.copyNone")}
+          </span>
+          <button
+            type="button"
+            class="px-2.5 py-1 rounded border border-border text-text hover:bg-surface-2 text-[0.76rem]"
+            on:click={chooseCopyFolder}
+          >
+            {$_("proposals.copyChoose")}
+          </button>
+          {#if copyFolder}
+            <button
+              type="button"
+              class="px-2.5 py-1 rounded border border-border text-text hover:bg-surface-2 text-[0.76rem]"
+              on:click={clearCopyFolder}
+            >
+              {$_("proposals.copyClear")}
+            </button>
+          {/if}
+        </div>
+      </div>
     </div>
   </Modal>
 {/if}

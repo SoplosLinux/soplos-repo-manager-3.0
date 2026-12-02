@@ -11,7 +11,6 @@
     Trash2,
     Eye,
     EyeOff,
-    Check,
     Send,
     ShieldCheck,
     Plus,
@@ -126,8 +125,13 @@
     }
   }
 
-  async function removeAccount(id: string) {
-    if (!confirm($_("accounts.deleteConfirm"))) return;
+  // The account to remove, asked for in a dialog of the program.
+  let removeId: string | null = null;
+
+  async function confirmRemove() {
+    const id = removeId;
+    removeId = null;
+    if (!id) return;
     busy = true;
     errorMessage = null;
     try {
@@ -293,7 +297,7 @@
               <button
                 class="px-2.5 py-1 rounded border border-danger/30 hover:bg-danger/10 text-danger text-[0.74rem] flex items-center gap-1 transition-colors disabled:opacity-50"
                 disabled={busy}
-                on:click={() => removeAccount(acc.id)}
+                on:click={() => (removeId = acc.id)}
               >
                 <Trash2 size={12} />
                 {$_("accounts.disconnect")}
@@ -373,6 +377,16 @@
     </div>
   </div>
 </div>
+
+{#if removeId}
+  <Modal
+    variant="danger"
+    title={$_("accounts.deleteConfirm")}
+    confirmLabel={$_("accounts.disconnect")}
+    onClose={() => (removeId = null)}
+    onConfirm={confirmRemove}
+  />
+{/if}
 
 <!-- Add Account Modal -->
 {#if showAddModal}

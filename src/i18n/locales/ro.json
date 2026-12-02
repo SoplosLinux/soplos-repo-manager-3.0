@@ -187,7 +187,7 @@
     "copySources": "Copiază adresa"
   },
   "packages": {
-    "search": "Caută pachete",
+    "search": "Caută",
     "columns": {
       "name": "Nume",
       "version": "Versiune",
@@ -212,8 +212,6 @@
     "publishTo": "Adaugă-le în",
     "otherRepos": "Stările de mai sus sunt cele din {repo}. Fiecare alt depozit primește doar pachetele pe care nu le are în aceeași versiune sau într-una mai nouă.",
     "noGit": "{repos}: nu are adresă Git, așa că este actualizat pe acest calculator și nu este publicat. Configureaz-o în Depozite.",
-    "historyWarning": "{repos}: de această primă dată, istoricul său Git este înlocuit cu fișierele de acum, într-un singur commit. apt nu observă nimic; cine l-a clonat va trebui să-l cloneze din nou.",
-    "historyConfirm": "Înlocuiește istoricul",
     "stage": {
       "adding": "{repo}: se adaugă {file} ({n} din {total})",
       "store": "{repo}: se pregătesc datele pentru magazinele de aplicații",
@@ -228,6 +226,12 @@
     "remove": "Elimină",
     "removeTitle": "Elimini {name}?",
     "removeText": "Pachetul iese din {repo}, iar fișierul său este șters din pool. Depozitul este semnat și publicat din nou.",
+    "removeManyTitle": "Elimini {count} pachete?",
+    "removeManyText": "Pachetele ies din {repo}, iar fișierele lor sunt șterse din pool. Depozitul este semnat și publicat o singură dată.",
+    "removeSelected": "Elimină cele selectate ({count})",
+    "selectShown": "Selectează toate pachetele afișate",
+    "retired": "Kernele mai vechi eliminate pentru că a intrat unul mai nou: {count}",
+    "doneWithProblems": "Finalizat cu probleme",
     "status": {
       "new": "Nou",
       "upgrade": "Mai nou",
@@ -236,6 +240,8 @@
       "duplicate": "Repetat",
       "wrongArch": "Arhitectură pe care depozitul nu o are",
       "noSection": "Fără Section sau Priority: reprepro l-ar ignora",
+      "tooBig": "Depășește cei 100 MB pe care îi acceptă GitHub",
+      "olderKernel": "Kernel mai vechi: ar fi scos imediat după adăugare",
       "invalid": "Nu este un pachet valid"
     },
     "republishConfirmText": "Doriți să regenerați metadatele, să semnați cu GPG și să publicați depozitul {repo} pe Git?"
@@ -308,7 +314,6 @@
   "cleanup": {
     "intro": "Întreținerea și curățarea depozitului. Permite golirea pachetelor existente pentru a începe de la zero sau resetarea istoricului Git.",
     "selectRepo": "Depozit de curățat",
-    "statsTitle": "Utilizarea spațiului pe disc",
     "poolSize": "Pachete (pool):",
     "gitSize": "Istoric Git (.git):",
     "totalSize": "Dimensiune totală pe disc:",
@@ -322,7 +327,8 @@
     "deepCleanDesc": "Elimină toate pachetele din depozit și resetează istoricul Git la un singur comit curat inițial. Reduce spațiul local și la distanță la minimul absolut.",
     "startClean": "Execută curățare profundă",
     "confirmTitle": "Executați curățarea profundă a {repo}?",
-    "confirmText": "Această acțiune va elimina toate pachetele și va reseta istoricul Git la un comit curat gol. Depozitul va fi resetat la zero, gata pentru pachete noi.",
+    "confirmText": "Această acțiune va elimina toate pachetele și va reseta istoricul Git la un comit curat gol: toate comiturile anterioare dispar, iar propunerile echipei aflate în așteptare pierd istoricul comun cu depozitul, deci GitHub le poate închide. Depozitul va fi resetat la zero, gata pentru pachete noi.",
+    "typeToConfirm": "Scrie numele depozitului ({repo}) pentru a confirma:",
     "cleaning": "Se procesează curățarea depozitului... Vă rugăm să așteptați.",
     "success": "Curățare finalizată cu succes.",
     "refresh": "Actualizare date",
@@ -442,6 +448,8 @@
       "closePr": "Se închide pull request-ul #{number} pe GitHub…",
       "deleteBranch": "Se șterge ramura de la distanță {branch}…",
       "accepted": "Propunere acceptată și publicată.",
+      "retired": "Kernele mai vechi eliminate ({count}): {list}",
+      "saveCopy": "Se salvează o copie a pachetelor în {dir}…",
       "checkTitle": "Se verifică {count, plural, one {# pachet} few {# pachete} other {# de pachete}}",
       "checking": "Se verifică {n} din {total}: {file}"
     }
@@ -491,9 +499,11 @@
     "reasonPlaceholder": "ex: Lipsesc dependențe...",
     "acceptTitle": "Acceptați propunerea #{number}?",
     "confirmAccept": "Acceptă și publică",
-    "acceptExplanation": "{count} pachete vor fi importate în {repo}, semnate cu GPG și publicate în main.",
-    "cleanFirstLabel": "Golește pachetele existente înainte de import (Curățare)",
-    "cleanFirstHint": "Atenție: șterge TOATE pachetele din depozit, nu doar pe cele din această propunere, și le păstrează doar pe cele aduse. Bifează doar pentru a reface întregul depozit."
+    "acceptExplanation": "{count} pachete vor fi importate în {repo}, semnate cu GPG și publicate în main. Comitul este atribuit celui care a trimis propunerea, iar kernelele mai vechi ale acelorași variante sunt eliminate.",
+    "copyLabel": "Copia pachetelor",
+    "copyNone": "Fără copie",
+    "copyChoose": "Alege dosarul",
+    "copyClear": "Elimină"
   },
   "accounts": {
     "noKeyringTitle": "Nu există un portchei în această sesiune",
@@ -501,18 +511,11 @@
     "title": "Conturi și autentificare",
     "subtitle": "Gestionați contul GitHub pentru a trimite pachete și a colabora cu echipa.",
     "goToSend": "Mergi la Trimite",
-    "connectedSuccess": "Conectat cu succes ca @{login}",
-    "disconnectedNotice": "Cont deconectat și token eliminat.",
-    "disconnectConfirm": "Sigur doriți să deconectați contul GitHub și să ștergeți tokenul stocat?",
-    "testSuccess": "Conexiune verificată cu succes ca @{login}",
-    "statusConnected": "Conectat",
-    "statusNotConfigured": "Neconfigurat",
     "publicRepos": "depozite publice",
     "testConnection": "Testare conexiune",
     "testing": "Se testează conexiunea cu GitHub…",
     "connectionOk": "Conexiunea funcționează: autentificat ca {login}.",
     "connectionFailed": "Conexiunea a eșuat: {error}",
-    "changeToken": "Schimbă tokenul",
     "disconnect": "Deconectare",
     "tokenExplanation": "Pentru a trimite propuneri de pachete către depozite la distanță, aveți nevoie doar de un GitHub Personal Access Token (classic) cu permisiunea \"repo\". Nu sunt necesare depozite locale sau chei GPG.",
     "howToGetTokenTitle": "Cum să obțineți tokenul:",
@@ -552,6 +555,7 @@
     "fieldUrl": "URL Git (HTTPS sau SSH)",
     "fieldBranch": "Ramură de publicare",
     "fieldDesc": "Descriere (opțional)",
-    "descPlaceholder": "Descriere opțională"
+    "descPlaceholder": "Descriere opțională",
+    "idTaken": "Există deja o destinație cu acest identificator."
   }
 }

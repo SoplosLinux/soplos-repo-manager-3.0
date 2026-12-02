@@ -5,6 +5,7 @@
 // and closes the PR.
 
 use super::credentials;
+use super::packages::GITHUB_FILE_LIMIT;
 use super::publish;
 use super::repos;
 use super::run::{run, JobLogger};
@@ -172,9 +173,6 @@ fn upload_blob(owner: &str, repo: &str, file: &Path) -> Result<String, String> {
 /// with git instead, which sends the file as it is.
 const API_BLOB_LIMIT: u64 = 25 * 1024 * 1024;
 
-/// GitHub refuses any file above 100 MiB, in a push or through the API.
-const GITHUB_FILE_LIMIT: u64 = 100 * 1024 * 1024;
-
 /// Uploads large packages with git and returns the SHA of each, in order, and
 /// the branch that carries them. The commit holds only those files and has no
 /// parent, so git sends them and nothing of the repository is downloaded,
@@ -340,6 +338,7 @@ pub fn send_proposal(
     // The closing line of the pull request, in the language of the interface.
     footer: String,
 ) -> Result<u64, String> {
+    let _scope = super::run::cancel_scope();
     if paths.is_empty() {
         return Err("No .deb packages were chosen".to_string());
     }
@@ -549,8 +548,15 @@ pub fn send_proposal(
 ///
 /// Nothing is published unless every package of the proposal was added. The
 /// proposal only adds: its packages go in next to the ones the repository
-/// already has, and a newer version replaces only the older one of the same
-/// package. Nothing else of the repository is ever removed here.
+/// already has, and a newer version replaces the older one of the same package.
+/// The only other thing that goes are the image and the headers of the kernels
+/// older than the newest of their variant, in the whole repository and not only
+/// in the variants this proposal brings (they carry the version in their name,
+/// so reprepro would keep them). Nothing else of the repository is ever removed
+/// here.
+///
+/// The commit is credited to whoever sent the proposal, and `copy_to`, when it
+/// is given, is a folder where the packages are copied before anything is added.
 #[tauri::command(async)]
 pub fn accept_proposal(
     app: tauri::AppHandle,
@@ -558,7 +564,9 @@ pub fn accept_proposal(
     pr_number: u64,
     // The comment left on the pull request, in the language of the interface.
     comment: String,
+    copy_to: Option<String>,
 ) -> Result<(), String> {
+    let _scope = super::run::cancel_scope();
     let repo = repos::by_name(&name)?;
     let (owner, repo_name) = parse_github_owner_repo(&repo.git_url)
         .ok_or_else(|| "The repository has no valid GitHub URL".to_string())?;
@@ -577,6 +585,11 @@ pub fn accept_proposal(
             .to_string();
         // The commit of the proposal, also when it comes from a fork.
         let head_sha = pr.get("head").and_then(|h| h.get("sha")).and_then(|v| v.as_str()).unwrap_or(&branch).to_string();
+        // Who sent it: the commit that publishes the packages is credited to them.
+        let author = pr
+            .get("user")
+            .and_then(|u| Some((u.get("login")?.as_str()?.to_string(), u.get("id")?.as_u64()?)))
+            .and_then(|(login, id)| publish::noreply_author(&login, id));
 
         // Only the packages the proposal adds, from the API, every page of them.
         logger.step("extract", &[]);
@@ -617,6 +630,18 @@ pub fn accept_proposal(
             }
         }
 
+        // A copy of the packages, where the administrator asked for it, before
+        // the repository is touched: if it cannot be made, nothing is added.
+        if let Some(folder) = copy_to.as_deref().map(str::trim).filter(|f| !f.is_empty()) {
+            logger.step("saveCopy", &[("dir", folder)]);
+            let target = Path::new(folder).join(format!("{}-proposal-{pr_number}", repo.name));
+            fs::create_dir_all(&target).map_err(|e| format!("{}: {e}", target.display()))?;
+            for path in &deb_paths {
+                let Some(file) = path.file_name() else { continue };
+                fs::copy(path, target.join(file)).map_err(|e| format!("{}: {e}", target.join(file).display()))?;
+            }
+        }
+
         logger.step("include", &[("count", &deb_paths.len().to_string())]);
         let dir_text = dir.to_string_lossy().to_string();
         for path in &deb_paths {
@@ -634,17 +659,39 @@ pub fn accept_proposal(
         }
         let _ = fs::remove_dir_all(&staging_dir);
 
+        // The older kernels of every variant of the repository go in the same
+        // publication, not only those of the variants that came in. If they
+        // cannot be taken out, the packages are published anyway and the problem
+        // is reported at the end.
+        let mut problems: Vec<String> = Vec::new();
+        let retired = match super::packages::retire_old_kernels(&dir, &layout.codename) {
+            Ok(list) => list,
+            Err(e) => {
+                let text = format!("The older kernels could not be taken out: {e}");
+                logger.step("error", &[("error", &text)]);
+                problems.push(text);
+                Vec::new()
+            }
+        };
+        if !retired.is_empty() {
+            logger.step("retired", &[("count", &retired.len().to_string()), ("list", &retired.join(", "))]);
+        }
+
         // The indexes, the data of the software centers and the Release, signed.
         logger.step("signIndexes", &[]);
         super::packages::export_with_store(&dir, &repo)?;
 
         logger.step("pushMain", &[]);
-        publish::publish(Some(&logger), &repo, &format!("Accept proposal #{pr_number}: {}\n\nBranch: {branch}", repo.name))?;
+        let message = if retired.is_empty() {
+            format!("Accept proposal #{pr_number}: {}\n\nBranch: {branch}", repo.name)
+        } else {
+            format!("Accept proposal #{pr_number}: {}\n\nBranch: {branch}\nRetired {} older kernel packages", repo.name, retired.len())
+        };
+        publish::publish_as(Some(&logger), &repo, &message, author.as_deref())?;
 
         // The pull request: comment, close, branch deleted. The packages are
         // already published, so a refusal here is reported but not undone.
         logger.step("closePr", &[("number", &pr_number.to_string())]);
-        let mut problems = Vec::new();
         if let Err(e) = api_post(&format!("repos/{owner}/{repo_name}/issues/{pr_number}/comments"), &serde_json::json!({ "body": comment.trim() })) {
             problems.push(e);
         }
@@ -656,7 +703,7 @@ pub fn accept_proposal(
             problems.push(e);
         }
         if !problems.is_empty() {
-            return Err(format!("The packages are published, but the pull request could not be closed: {}", problems.join("; ")));
+            return Err(format!("The packages are published, but: {}", problems.join("; ")));
         }
         Ok(())
     };

@@ -15,16 +15,8 @@ pub struct Target {
     pub branch: String,
 }
 
-fn config_home() -> PathBuf {
-    if let Some(dir) = std::env::var_os("XDG_CONFIG_HOME").filter(|d| !d.is_empty()) {
-        return PathBuf::from(dir);
-    }
-    let home = std::env::var_os("HOME").unwrap_or_default();
-    PathBuf::from(home).join(".config")
-}
-
 fn targets_file() -> PathBuf {
-    config_home().join("org.soplos.repomanager").join("targets.json")
+    super::repos::config_home().join("org.soplos.repomanager").join("targets.json")
 }
 
 pub fn load_targets() -> Vec<Target> {

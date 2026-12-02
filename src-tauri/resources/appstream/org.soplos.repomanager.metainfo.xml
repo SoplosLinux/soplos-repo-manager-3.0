@@ -101,14 +101,14 @@
       <image>https://raw.githubusercontent.com/SoplosLinux/soplos-repo-manager-3.0/main/src-tauri/resources/screenshots/screenshot02.png</image>
     </screenshot>
     <screenshot>
-      <caption>The review before adding: what is new, what is upgraded and what is already there</caption>
-      <caption xml:lang="es">La revisión antes de añadir: lo nuevo, lo que se actualiza y lo que ya estaba</caption>
-      <caption xml:lang="de">Die Prüfung vor dem Hinzufügen: was neu ist, was aktualisiert wird und was schon da ist</caption>
-      <caption xml:lang="fr">La révision avant l’ajout : ce qui est nouveau, ce qui est mis à jour et ce qui existe déjà</caption>
-      <caption xml:lang="it">La revisione prima di aggiungere: cosa è nuovo, cosa si aggiorna e cosa c’è già</caption>
-      <caption xml:lang="pt">A revisão antes de adicionar: o que é novo, o que é atualizado e o que já existe</caption>
-      <caption xml:lang="ro">Examinarea înainte de adăugare: ce este nou, ce se actualizează și ce există deja</caption>
-      <caption xml:lang="ru">Проверка перед добавлением: что новое, что обновляется и что уже есть</caption>
+      <caption>The review before adding: what is new and what is already there</caption>
+      <caption xml:lang="es">La revisión antes de añadir: lo nuevo y lo que ya estaba</caption>
+      <caption xml:lang="de">Die Prüfung vor dem Hinzufügen: was neu ist und was schon da ist</caption>
+      <caption xml:lang="fr">La révision avant l’ajout : ce qui est nouveau et ce qui existe déjà</caption>
+      <caption xml:lang="it">La revisione prima di aggiungere: cosa è nuovo e cosa c’è già</caption>
+      <caption xml:lang="pt">A revisão antes de adicionar: o que é novo e o que já existe</caption>
+      <caption xml:lang="ro">Examinarea înainte de adăugare: ce este nou și ce există deja</caption>
+      <caption xml:lang="ru">Проверка перед добавлением: что новое и что уже есть</caption>
       <image>https://raw.githubusercontent.com/SoplosLinux/soplos-repo-manager-3.0/main/src-tauri/resources/screenshots/screenshot03.png</image>
     </screenshot>
     <screenshot>
@@ -167,6 +167,17 @@
       <image>https://raw.githubusercontent.com/SoplosLinux/soplos-repo-manager-3.0/main/src-tauri/resources/screenshots/screenshot08.png</image>
     </screenshot>
     <screenshot>
+      <caption>The GitHub accounts used to send proposals and to publish</caption>
+      <caption xml:lang="es">Las cuentas de GitHub con las que se envían propuestas y se publica</caption>
+      <caption xml:lang="de">Die GitHub-Konten, mit denen Vorschläge gesendet und Pakete veröffentlicht werden</caption>
+      <caption xml:lang="fr">Les comptes GitHub avec lesquels on envoie des propositions et on publie</caption>
+      <caption xml:lang="it">Gli account GitHub con cui si inviano proposte e si pubblica</caption>
+      <caption xml:lang="pt">As contas do GitHub com que se enviam propostas e se publica</caption>
+      <caption xml:lang="ro">Conturile GitHub cu care se trimit propuneri și se publică</caption>
+      <caption xml:lang="ru">Учётные записи GitHub, с которыми отправляются предложения и ведётся публикация</caption>
+      <image>https://raw.githubusercontent.com/SoplosLinux/soplos-repo-manager-3.0/main/src-tauri/resources/screenshots/screenshot09.png</image>
+    </screenshot>
+    <screenshot>
       <caption>The GPG keys that sign the repositories</caption>
       <caption xml:lang="es">Las claves GPG que firman los repositorios</caption>
       <caption xml:lang="de">Die GPG-Schlüssel, die die Paketquellen signieren</caption>
@@ -175,7 +186,7 @@
       <caption xml:lang="pt">As chaves GPG que assinam os repositórios</caption>
       <caption xml:lang="ro">Cheile GPG care semnează depozitele</caption>
       <caption xml:lang="ru">Ключи GPG, которыми подписаны репозитории</caption>
-      <image>https://raw.githubusercontent.com/SoplosLinux/soplos-repo-manager-3.0/main/src-tauri/resources/screenshots/screenshot09.png</image>
+      <image>https://raw.githubusercontent.com/SoplosLinux/soplos-repo-manager-3.0/main/src-tauri/resources/screenshots/screenshot10.png</image>
     </screenshot>
     <screenshot>
       <caption>Emptying a repository, or resetting its history</caption>
@@ -186,11 +197,153 @@
       <caption xml:lang="pt">Esvaziar um repositório ou reiniciar o seu histórico</caption>
       <caption xml:lang="ro">Golirea unui depozit sau resetarea istoricului său</caption>
       <caption xml:lang="ru">Очистка репозитория или сброс его истории</caption>
-      <image>https://raw.githubusercontent.com/SoplosLinux/soplos-repo-manager-3.0/main/src-tauri/resources/screenshots/screenshot10.png</image>
+      <image>https://raw.githubusercontent.com/SoplosLinux/soplos-repo-manager-3.0/main/src-tauri/resources/screenshots/screenshot11.png</image>
     </screenshot>
   </screenshots>
 
   <releases>
+    <release version="3.0.0-2" date="2026-12-02">
+      <description>
+        <p>When kernels come in, by adding packages or accepting a proposal, the older kernels of the same variant go out too, the image and the headers and not only the metapackage, in the same publication. The long-term kernels and the release candidates are variants of their own.</p>
+        <p xml:lang="es">Al entrar kernels nuevos, ya sea añadiendo paquetes o aceptando una propuesta, también salen los kernels más antiguos de la misma variante, la imagen y las cabeceras y no solo el metapaquete, en la misma publicación. Los kernels de largo plazo y las versiones candidatas son variantes aparte.</p>
+        <p xml:lang="fr">Quand des noyaux arrivent, en ajoutant des paquets ou en acceptant une proposition, les noyaux plus anciens de la même variante sortent aussi, l’image et les en-têtes et pas seulement le métapaquet, dans la même publication. Les noyaux à long terme et les versions candidates sont des variantes à part.</p>
+        <p xml:lang="de">Wenn neue Kernel hinzukommen, beim Hinzufügen von Paketen oder beim Annehmen eines Vorschlags, werden auch die älteren Kernel derselben Variante entfernt, Abbild und Header und nicht nur das Metapaket, in derselben Veröffentlichung. Langzeit-Kernel und Release-Kandidaten sind eigene Varianten.</p>
+        <p xml:lang="pt">Quando entram kernels novos, ao adicionar pacotes ou ao aceitar uma proposta, saem também os kernels mais antigos da mesma variante, a imagem e os cabeçalhos e não só o metapacote, na mesma publicação. Os kernels de longo prazo e as versões candidatas são variantes à parte.</p>
+        <p xml:lang="it">Quando entrano nuovi kernel, aggiungendo pacchetti o accettando una proposta, escono anche i kernel più vecchi della stessa variante, l’immagine e gli header e non solo il metapacchetto, nella stessa pubblicazione. I kernel a lungo termine e le release candidate sono varianti a sé.</p>
+        <p xml:lang="ro">Când intră kernele noi, la adăugarea de pachete sau la acceptarea unei propuneri, ies și kernelele mai vechi ale aceleiași variante, imaginea și antetele, nu doar metapachetul, în aceeași publicare. Kernelele pe termen lung și versiunile candidate sunt variante separate.</p>
+        <p xml:lang="ru">Когда приходят новые ядра, при добавлении пакетов или принятии предложения, из репозитория уходят и более старые ядра того же варианта — образ и заголовки, а не только метапакет, — в той же публикации. Долгосрочные ядра и кандидаты в релизы — отдельные варианты.</p>
+        <p>Packages of the repository can be ticked in the list and removed all at once, with a single signature and a single publication instead of one for each package.</p>
+        <p xml:lang="es">En la lista se pueden marcar paquetes del repositorio y quitarlos de una vez, con una sola firma y una sola publicación en lugar de una por paquete.</p>
+        <p xml:lang="fr">Dans la liste, on peut cocher des paquets du dépôt et les retirer d’un coup, avec une seule signature et une seule publication au lieu d’une par paquet.</p>
+        <p xml:lang="de">In der Liste lassen sich Pakete der Paketquelle ankreuzen und auf einmal entfernen, mit einer einzigen Signatur und einer einzigen Veröffentlichung statt einer pro Paket.</p>
+        <p xml:lang="pt">Na lista podem marcar-se pacotes do repositório e removê-los de uma vez, com uma só assinatura e uma só publicação em vez de uma por pacote.</p>
+        <p xml:lang="it">Nell’elenco si possono selezionare pacchetti del repository e rimuoverli in una volta, con una sola firma e una sola pubblicazione invece di una per pacchetto.</p>
+        <p xml:lang="ro">În listă se pot bifa pachete ale depozitului și se pot elimina dintr-o dată, cu o singură semnare și o singură publicare, în loc de una pentru fiecare pachet.</p>
+        <p xml:lang="ru">В списке можно отмечать пакеты репозитория и удалять их все сразу — с одной подписью и одной публикацией вместо одной на каждый пакет.</p>
+        <p>A package above the 100 MB that GitHub accepts is no longer added to a repository published there, and when GitHub refuses a push, the message shows its reason, such as GH001, and not only the last lines.</p>
+        <p xml:lang="es">Un paquete de más de los 100 MB que admite GitHub ya no se añade a un repositorio publicado allí, y cuando GitHub rechaza una subida, el mensaje muestra su motivo, como GH001, y no solo las últimas líneas.</p>
+        <p xml:lang="fr">Un paquet de plus des 100 Mo que GitHub accepte n’est plus ajouté à un dépôt publié là-bas, et quand GitHub refuse un envoi, le message montre sa raison, comme GH001, et pas seulement les dernières lignes.</p>
+        <p xml:lang="de">Ein Paket über den 100 MB, die GitHub annimmt, wird nicht mehr zu einer dort veröffentlichten Paketquelle hinzugefügt, und wenn GitHub einen Push ablehnt, zeigt die Meldung den Grund, etwa GH001, und nicht nur die letzten Zeilen.</p>
+        <p xml:lang="pt">Um pacote com mais dos 100 MB que o GitHub aceita já não é adicionado a um repositório publicado lá, e quando o GitHub recusa um envio, a mensagem mostra o motivo, como GH001, e não só as últimas linhas.</p>
+        <p xml:lang="it">Un pacchetto sopra i 100 MB che GitHub accetta non viene più aggiunto a un repository pubblicato lì, e quando GitHub rifiuta un push, il messaggio mostra il motivo, come GH001, e non solo le ultime righe.</p>
+        <p xml:lang="ro">Un pachet de peste cei 100 MB pe care îi acceptă GitHub nu mai este adăugat într-un depozit publicat acolo, iar când GitHub refuză un push, mesajul arată motivul, cum ar fi GH001, nu doar ultimele rânduri.</p>
+        <p xml:lang="ru">Пакет больше 100 МБ, которые принимает GitHub, больше не добавляется в репозиторий, опубликованный там, а когда GitHub отклоняет отправку, сообщение показывает причину, например GH001, а не только последние строки.</p>
+        <p>Accepting a proposal credits the commit to whoever sent it, can keep a copy of the packages in a folder, and updates the number of proposals at once; the timer of the notifications now starts when the program opens.</p>
+        <p xml:lang="es">Al aceptar una propuesta, el commit se atribuye a quien la envió, se puede guardar una copia de los paquetes en una carpeta y el número de propuestas se actualiza al momento; el temporizador de las notificaciones ahora arranca al abrir el programa.</p>
+        <p xml:lang="fr">En acceptant une proposition, le commit est attribué à la personne qui l’a envoyée, une copie des paquets peut être conservée dans un dossier et le nombre de propositions se met à jour aussitôt ; le minuteur des notifications démarre désormais à l’ouverture du programme.</p>
+        <p xml:lang="de">Beim Annehmen eines Vorschlags wird der Commit dem Absender zugeschrieben, eine Kopie der Pakete kann in einem Ordner abgelegt werden, und die Zahl der Vorschläge wird sofort aktualisiert; der Timer der Benachrichtigungen startet nun beim Öffnen des Programms.</p>
+        <p xml:lang="pt">Ao aceitar uma proposta, o commit é atribuído a quem a enviou, pode guardar-se uma cópia dos pacotes numa pasta e o número de propostas atualiza-se logo; o temporizador das notificações passa a arrancar ao abrir o programa.</p>
+        <p xml:lang="it">Accettando una proposta, il commit è attribuito a chi l’ha inviata, si può salvare una copia dei pacchetti in una cartella e il numero di proposte si aggiorna subito; il timer delle notifiche ora parte all’apertura del programma.</p>
+        <p xml:lang="ro">La acceptarea unei propuneri, comitul este atribuit celui care a trimis-o, se poate păstra o copie a pachetelor într-un dosar, iar numărul propunerilor se actualizează imediat; temporizatorul notificărilor pornește acum la deschiderea programului.</p>
+        <p xml:lang="ru">При принятии предложения коммит приписывается тому, кто его отправил, копию пакетов можно сохранить в папку, а число предложений обновляется сразу; таймер уведомлений теперь запускается при открытии программы.</p>
+        <p>The window of results says Done only when nothing failed, and the cleanups of a repository ask for its name to be typed; the deep one warns that it also deletes the history and leaves the waiting proposals without a common history.</p>
+        <p xml:lang="es">La ventana de resultados solo dice Hecho cuando nada ha fallado, y las limpiezas de un repositorio piden escribir su nombre; la profunda avisa de que también borra el historial y deja sin historial común a las propuestas en espera.</p>
+        <p xml:lang="fr">La fenêtre des résultats ne dit Terminé que si rien n’a échoué, et les nettoyages d’un dépôt demandent d’en saisir le nom ; le nettoyage profond avertit qu’il supprime aussi l’historique et prive les propositions en attente d’historique commun.</p>
+        <p xml:lang="de">Das Ergebnisfenster sagt nur dann Fertig, wenn nichts fehlgeschlagen ist, und die Bereinigungen einer Paketquelle verlangen die Eingabe ihres Namens; die tiefe warnt, dass sie auch den Verlauf löscht und die wartenden Vorschläge ohne gemeinsamen Verlauf lässt.</p>
+        <p xml:lang="pt">A janela de resultados só diz Feito quando nada falhou, e as limpezas de um repositório pedem para escrever o seu nome; a profunda avisa de que também apaga o histórico e deixa as propostas em espera sem histórico comum.</p>
+        <p xml:lang="it">La finestra dei risultati dice Fatto solo quando nulla è fallito, e le pulizie di un repository chiedono di scriverne il nome; quella profonda avverte che cancella anche la cronologia e lascia le proposte in attesa senza cronologia comune.</p>
+        <p xml:lang="ro">Fereastra de rezultate spune Gata doar când nimic nu a eșuat, iar curățările unui depozit cer scrierea numelui lui; cea profundă avertizează că șterge și istoricul și lasă propunerile în așteptare fără istoric comun.</p>
+        <p xml:lang="ru">Окно результатов пишет «Готово» только если ничего не завершилось ошибкой, а очистки репозитория требуют ввести его имя; глубокая очистка предупреждает, что удаляет и историю и оставляет ожидающие предложения без общей истории.</p>
+        <p>This version also fixes and changes:</p>
+        <p xml:lang="es">Esta versión también corrige y cambia lo siguiente:</p>
+        <p xml:lang="fr">Cette version corrige et modifie aussi :</p>
+        <p xml:lang="de">Diese Version korrigiert und ändert außerdem:</p>
+        <p xml:lang="pt">Esta versão também corrige e altera:</p>
+        <p xml:lang="it">Questa versione corregge e cambia anche:</p>
+        <p xml:lang="ro">Această versiune mai corectează și schimbă:</p>
+        <p xml:lang="ru">В этой версии также исправлено и изменено:</p>
+        <ul>
+          <li>The review of Packages marks as Older kernel a kernel older than the newest of its variant, in the repository or in the same folder, and does not add it, since it would be taken out right away.</li>
+          <li xml:lang="es">La revisión de Paquetes marca como Kernel más antiguo el que es más antiguo que el más nuevo de su variante, en el repositorio o en la misma carpeta, y no lo añade, porque se retiraría en el acto.</li>
+          <li xml:lang="fr">La révision de Paquets marque comme noyau plus ancien un noyau plus ancien que le plus récent de sa variante, dans le dépôt ou dans le même dossier, et ne l’ajoute pas, car il serait retiré aussitôt.</li>
+          <li xml:lang="de">Die Prüfung in Pakete markiert einen Kernel, der älter ist als der neueste seiner Variante, in der Paketquelle oder im selben Ordner, als älteren Kernel und fügt ihn nicht hinzu, da er sofort wieder entfernt würde.</li>
+          <li xml:lang="pt">A revisão de Pacotes marca como kernel mais antigo um kernel mais antigo do que o mais recente da sua variante, no repositório ou na mesma pasta, e não o adiciona, porque seria retirado de imediato.</li>
+          <li xml:lang="it">La revisione di Pacchetti segna come kernel più vecchio un kernel più vecchio del più recente della sua variante, nel repository o nella stessa cartella, e non lo aggiunge, perché verrebbe tolto subito.</li>
+          <li xml:lang="ro">Examinarea din Pachete marchează ca kernel mai vechi un kernel mai vechi decât cel mai nou din varianta sa, din depozit sau din același dosar, și nu îl adaugă, pentru că ar fi scos imediat.</li>
+          <li xml:lang="ru">Проверка на странице «Пакеты» помечает как более старое ядро то, что старее самого нового ядра своего варианта в репозитории или в той же папке, и не добавляет его, потому что оно сразу было бы удалено.</li>
+          <li>If the older kernels cannot be taken out when a proposal is accepted, the packages are published anyway and the problem is reported.</li>
+          <li xml:lang="es">Si al aceptar una propuesta no se pueden retirar los kernels más antiguos, los paquetes se publican igualmente y se avisa del problema.</li>
+          <li xml:lang="fr">Si les noyaux plus anciens ne peuvent pas être retirés à l’acceptation d’une proposition, les paquets sont publiés quand même et le problème est signalé.</li>
+          <li xml:lang="de">Können beim Annehmen eines Vorschlags die älteren Kernel nicht entfernt werden, werden die Pakete trotzdem veröffentlicht und das Problem wird gemeldet.</li>
+          <li xml:lang="pt">Se ao aceitar uma proposta não for possível retirar os kernels mais antigos, os pacotes são publicados na mesma e o problema é comunicado.</li>
+          <li xml:lang="it">Se accettando una proposta i kernel più vecchi non possono essere tolti, i pacchetti vengono pubblicati comunque e il problema viene segnalato.</li>
+          <li xml:lang="ro">Dacă la acceptarea unei propuneri kernelele mai vechi nu pot fi scoase, pachetele sunt publicate oricum, iar problema este semnalată.</li>
+          <li xml:lang="ru">Если при принятии предложения не удаётся удалить более старые ядра, пакеты всё равно публикуются, а о проблеме сообщается.</li>
+          <li>After cancelling a job, the next actions work again: before, every package showed as not valid and the GPG keys could not be read. Cancelling while packages are added no longer publishes what had gone in.</li>
+          <li xml:lang="es">Después de cancelar un trabajo, las siguientes acciones vuelven a funcionar: antes, todos los paquetes salían como no válidos y no se podían leer las claves GPG. Cancelar mientras se añaden paquetes ya no publica lo que había entrado.</li>
+          <li xml:lang="fr">Après l’annulation d’une tâche, les actions suivantes fonctionnent de nouveau : avant, tous les paquets apparaissaient comme non valides et les clés GPG ne pouvaient pas être lues. Annuler pendant l’ajout de paquets ne publie plus ce qui était déjà entré.</li>
+          <li xml:lang="de">Nach dem Abbrechen einer Aufgabe funktionieren die nächsten Aktionen wieder: Vorher wurden alle Pakete als ungültig angezeigt und die GPG-Schlüssel ließen sich nicht lesen. Ein Abbruch beim Hinzufügen von Paketen veröffentlicht nicht mehr, was schon aufgenommen war.</li>
+          <li xml:lang="pt">Depois de cancelar uma tarefa, as ações seguintes voltam a funcionar: antes, todos os pacotes apareciam como não válidos e as chaves GPG não podiam ser lidas. Cancelar enquanto se adicionam pacotes já não publica o que já tinha entrado.</li>
+          <li xml:lang="it">Dopo aver annullato un’attività, le azioni successive tornano a funzionare: prima tutti i pacchetti risultavano non validi e le chiavi GPG non si potevano leggere. Annullare durante l’aggiunta di pacchetti non pubblica più ciò che era già entrato.</li>
+          <li xml:lang="ro">După anularea unei sarcini, acțiunile următoare funcționează din nou: înainte, toate pachetele apăreau ca nevalide și cheile GPG nu puteau fi citite. Anularea în timp ce se adaugă pachete nu mai publică ce intrase deja.</li>
+          <li xml:lang="ru">После отмены задачи следующие действия снова работают: раньше все пакеты отображались как неверные, а ключи GPG не читались. Отмена во время добавления пакетов больше не публикует то, что уже было добавлено.</li>
+          <li>A cleanup or a publication that fails no longer leaves its job running for good: it ends as failed, with the reason.</li>
+          <li xml:lang="es">Una limpieza o una publicación que falla ya no deja su trabajo en curso para siempre: termina como fallido, con el motivo.</li>
+          <li xml:lang="fr">Un nettoyage ou une publication qui échoue ne laisse plus sa tâche en cours pour toujours : elle se termine en échec, avec la raison.</li>
+          <li xml:lang="de">Eine fehlgeschlagene Bereinigung oder Veröffentlichung lässt ihre Aufgabe nicht mehr endlos laufen: Sie endet als fehlgeschlagen, mit dem Grund.</li>
+          <li xml:lang="pt">Uma limpeza ou uma publicação que falha já não deixa a sua tarefa em curso para sempre: termina como falhada, com o motivo.</li>
+          <li xml:lang="it">Una pulizia o una pubblicazione che fallisce non lascia più la sua attività in corso per sempre: termina come fallita, con il motivo.</li>
+          <li xml:lang="ro">O curățare sau o publicare care eșuează nu mai lasă sarcina în desfășurare pentru totdeauna: se încheie ca eșuată, cu motivul.</li>
+          <li xml:lang="ru">Очистка или публикация, завершившаяся ошибкой, больше не оставляет свою задачу выполняющейся навсегда: она завершается с ошибкой и её причиной.</li>
+          <li>A cleanup stops before committing or pushing anything if the empty indexes cannot be signed.</li>
+          <li xml:lang="es">Una limpieza se detiene antes de hacer commit o de subir nada si no se pueden firmar los índices vacíos.</li>
+          <li xml:lang="fr">Un nettoyage s’arrête avant de faire un commit ou d’envoyer quoi que ce soit si les index vides ne peuvent pas être signés.</li>
+          <li xml:lang="de">Eine Bereinigung hält an, bevor sie etwas committet oder hochlädt, wenn die leeren Indizes nicht signiert werden können.</li>
+          <li xml:lang="pt">Uma limpeza para antes de fazer commit ou de enviar algo se os índices vazios não puderem ser assinados.</li>
+          <li xml:lang="it">Una pulizia si ferma prima di fare commit o di inviare qualcosa se gli indici vuoti non possono essere firmati.</li>
+          <li xml:lang="ro">O curățare se oprește înainte de a face commit sau de a trimite ceva dacă indexurile goale nu pot fi semnate.</li>
+          <li xml:lang="ru">Очистка останавливается до коммита и отправки, если пустые индексы не удаётся подписать.</li>
+          <li>The backup of a secret key is readable only by its owner from the first byte, and a short key ID is no longer taken as the reference to a GPG key.</li>
+          <li xml:lang="es">La copia de seguridad de una clave secreta solo la puede leer su dueño desde el primer byte, y un ID de clave corto ya no se acepta como referencia a una clave GPG.</li>
+          <li xml:lang="fr">La sauvegarde d’une clé secrète n’est lisible que par son propriétaire dès le premier octet, et un identifiant de clé court n’est plus accepté comme référence à une clé GPG.</li>
+          <li xml:lang="de">Die Sicherung eines geheimen Schlüssels ist vom ersten Byte an nur für ihren Besitzer lesbar, und eine kurze Schlüssel-ID gilt nicht mehr als Verweis auf einen GPG-Schlüssel.</li>
+          <li xml:lang="pt">A cópia de segurança de uma chave secreta só pode ser lida pelo seu dono desde o primeiro byte, e um ID de chave curto já não é aceite como referência a uma chave GPG.</li>
+          <li xml:lang="it">Il backup di una chiave segreta è leggibile solo dal suo proprietario fin dal primo byte, e un ID di chiave corto non è più accettato come riferimento a una chiave GPG.</li>
+          <li xml:lang="ro">Copia de siguranță a unei chei secrete poate fi citită doar de proprietarul ei încă de la primul octet, iar un ID scurt de cheie nu mai este acceptat ca referință la o cheie GPG.</li>
+          <li xml:lang="ru">Резервная копия секретного ключа с первого байта доступна для чтения только владельцу, а короткий идентификатор ключа больше не принимается как ссылка на ключ GPG.</li>
+          <li>A notification that could not be shown is tried again in the next check, and the timer of the notifications is started only if it is enabled.</li>
+          <li xml:lang="es">Una notificación que no se pudo mostrar se vuelve a intentar en la siguiente comprobación, y el temporizador de las notificaciones solo se arranca si está habilitado.</li>
+          <li xml:lang="fr">Une notification qui n’a pas pu s’afficher est retentée à la vérification suivante, et le minuteur des notifications ne démarre que s’il est activé.</li>
+          <li xml:lang="de">Eine Benachrichtigung, die nicht angezeigt werden konnte, wird bei der nächsten Prüfung erneut versucht, und der Timer der Benachrichtigungen wird nur gestartet, wenn er aktiviert ist.</li>
+          <li xml:lang="pt">Uma notificação que não pôde ser mostrada é tentada de novo na verificação seguinte, e o temporizador das notificações só arranca se estiver ativado.</li>
+          <li xml:lang="it">Una notifica che non è stato possibile mostrare viene riprovata al controllo successivo, e il timer delle notifiche parte solo se è abilitato.</li>
+          <li xml:lang="ro">O notificare care nu a putut fi afișată este încercată din nou la verificarea următoare, iar temporizatorul notificărilor pornește doar dacă este activat.</li>
+          <li xml:lang="ru">Уведомление, которое не удалось показать, повторяется при следующей проверке, а таймер уведомлений запускается, только если он включён.</li>
+          <li>In Packages the search and the three buttons fit in one row, and the toolbar of Send and the selector of Cleanup work as they should.</li>
+          <li xml:lang="es">En Paquetes, el buscador y los tres botones caben en una fila, y la barra de Enviar y el selector de Limpieza funcionan como deben.</li>
+          <li xml:lang="fr">Dans Paquets, la recherche et les trois boutons tiennent sur une ligne, et la barre d’Envoyer et le sélecteur de Nettoyage fonctionnent comme prévu.</li>
+          <li xml:lang="de">In Pakete passen die Suche und die drei Schaltflächen in eine Zeile, und die Leiste von Senden und die Auswahl von Bereinigung funktionieren wie vorgesehen.</li>
+          <li xml:lang="pt">Em Pacotes, a pesquisa e os três botões cabem numa linha, e a barra de Enviar e o seletor de Limpeza funcionam como devem.</li>
+          <li xml:lang="it">In Pacchetti la ricerca e i tre pulsanti stanno in una riga, e la barra di Invia e il selettore di Pulizia funzionano come devono.</li>
+          <li xml:lang="ro">În Pachete, căutarea și cele trei butoane încap pe un rând, iar bara din Trimitere și selectorul din Curățare funcționează cum trebuie.</li>
+          <li xml:lang="ru">На странице «Пакеты» поиск и три кнопки помещаются в одну строку, а панель «Отправки» и выбор на странице «Очистка» работают как надо.</li>
+          <li>Eleven new screenshots in English, with the page of Accounts, whose captions match what each one shows.</li>
+          <li xml:lang="es">Once capturas nuevas en inglés, con la página de Cuentas, cuyos pies coinciden con lo que muestra cada una.</li>
+          <li xml:lang="fr">Onze nouvelles captures en anglais, avec la page Comptes, dont les légendes correspondent à ce que montre chacune.</li>
+          <li xml:lang="de">Elf neue Bildschirmfotos auf Englisch, mit der Seite Konten, deren Bildunterschriften zu dem passen, was jedes zeigt.</li>
+          <li xml:lang="pt">Onze capturas novas em inglês, com a página Contas, cujas legendas correspondem ao que cada uma mostra.</li>
+          <li xml:lang="it">Undici nuove schermate in inglese, con la pagina Account, le cui didascalie corrispondono a ciò che mostra ciascuna.</li>
+          <li xml:lang="ro">Unsprezece capturi noi în engleză, cu pagina Conturi, ale căror descrieri corespund cu ce arată fiecare.</li>
+          <li xml:lang="ru">Одиннадцать новых снимков экрана на английском, со страницей учётных записей, подписи к которым соответствуют тому, что показано на каждом.</li>
+          <li>Dialogs that remove or delete something put the focus on Cancel, so Enter does not confirm them by mistake, and removing an account or a destination asks in the window of the program.</li>
+          <li xml:lang="es">Los diálogos que quitan o borran algo ponen el foco en Cancelar, para que Enter no los confirme por error, y quitar una cuenta o un destino se pregunta en la ventana del programa.</li>
+          <li xml:lang="fr">Les dialogues qui retirent ou suppriment quelque chose mettent le focus sur Annuler, pour qu’Entrée ne les confirme pas par erreur, et le retrait d’un compte ou d’une destination est demandé dans la fenêtre du programme.</li>
+          <li xml:lang="de">Dialoge, die etwas entfernen oder löschen, setzen den Fokus auf Abbrechen, damit Enter sie nicht versehentlich bestätigt, und das Entfernen eines Kontos oder eines Ziels wird im Fenster des Programms abgefragt.</li>
+          <li xml:lang="pt">Os diálogos que removem ou apagam algo põem o foco em Cancelar, para que Enter não os confirme por engano, e remover uma conta ou um destino é perguntado na janela do programa.</li>
+          <li xml:lang="it">Le finestre che tolgono o eliminano qualcosa mettono il focus su Annulla, perché Invio non le confermi per errore, e la rimozione di un account o di una destinazione viene chiesta nella finestra del programma.</li>
+          <li xml:lang="ro">Dialogurile care elimină sau șterg ceva pun focusul pe Anulare, ca Enter să nu le confirme din greșeală, iar eliminarea unui cont sau a unei destinații este cerută în fereastra programului.</li>
+          <li xml:lang="ru">Диалоги, которые что-то удаляют, ставят фокус на «Отмена», чтобы Enter не подтверждал их по ошибке, а удаление учётной записи или цели спрашивается в окне программы.</li>
+          <li>A repository whose creation fails keeps its form, a destination cannot take the identifier of another one, and an error reading the destinations is shown.</li>
+          <li xml:lang="es">Si falla la creación de un repositorio se conserva su formulario, un destino no puede usar el identificador de otro y se muestra el error al leer los destinos.</li>
+          <li xml:lang="fr">Si la création d’un dépôt échoue, son formulaire est conservé, une destination ne peut pas reprendre l’identifiant d’une autre et une erreur de lecture des destinations est affichée.</li>
+          <li xml:lang="de">Schlägt das Anlegen einer Paketquelle fehl, bleibt ihr Formular erhalten, ein Ziel kann die Kennung eines anderen nicht übernehmen, und ein Fehler beim Lesen der Ziele wird angezeigt.</li>
+          <li xml:lang="pt">Se a criação de um repositório falhar, o seu formulário mantém-se, um destino não pode usar o identificador de outro e um erro ao ler os destinos é mostrado.</li>
+          <li xml:lang="it">Se la creazione di un repository fallisce, il suo modulo resta, una destinazione non può prendere l’identificatore di un’altra e un errore nel leggere le destinazioni viene mostrato.</li>
+          <li xml:lang="ro">Dacă crearea unui depozit eșuează, formularul se păstrează, o destinație nu poate lua identificatorul alteia, iar o eroare la citirea destinațiilor este afișată.</li>
+          <li xml:lang="ru">Если создать репозиторий не удалось, его форма сохраняется, цель не может взять идентификатор другой, а ошибка чтения целей показывается.</li>
+        </ul>
+      </description>
+    </release>
     <release version="3.0.0-1" date="2026-11-29">
       <description>
         <p>Packages, Check and Send share a large drop zone that covers the section of the page while files are dragged over the window and says what dropping there does.</p>

@@ -14,7 +14,7 @@ export interface PackageList {
   packages: RepoPackage[];
 }
 
-export type CandidateStatus = "new" | "upgrade" | "same" | "older" | "duplicate" | "wrongArch" | "noSection" | "invalid";
+export type CandidateStatus = "new" | "upgrade" | "same" | "older" | "duplicate" | "wrongArch" | "noSection" | "tooBig" | "olderKernel" | "invalid";
 
 export interface Candidate {
   path: string;
@@ -34,6 +34,8 @@ export interface RepoResult {
   added: number;
   skipped: number;
   failed: { file: string; error: string }[];
+  /** Older kernels taken out because a newer one of their variant came in. */
+  retired: string[];
   published: boolean;
   /** "no-git" when the repository has no Git address, else the error of the push. */
   publishError: string | null;

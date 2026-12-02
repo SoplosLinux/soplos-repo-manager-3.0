@@ -2,6 +2,120 @@
 
 All notable changes to Soplos Repo Manager are documented in this file.
 
+## [3.0.0-2] - 2026-12-02
+
+### Added
+
+- Adding or accepting kernels takes out the older kernels of the same variant,
+  not only the metapackage. The image and the headers carry the version in
+  their name (`linux-image-7.3.6-soplos-bore-ntsync-v4`), so reprepro kept them
+  when `7.3.7` came in and they had to be removed one by one. After the new
+  packages are included, whatever is older than the newest kernel of its
+  variant is removed in the same call, and the indexes, the signature and the
+  publication are made once. The variant is the name without the version, and
+  the patch level of Zen (`zen1`) counts as part of the version. The long-term
+  kernels (`lts` in the name) and the release candidates are variants of their
+  own, so a `6.18` and a `7.3` never replace each other. Only the packages
+  `linux-image-*-soplos-*` and `linux-headers-*-soplos-*` are looked at; any
+  other package or repository is left as it is. The result lists what was taken
+  out.
+- Packages can be ticked in the list of the repository and removed together,
+  with a box that ticks all the packages shown (the search narrows them). It is
+  one call to reprepro and one signature and publication, not one for each
+  package.
+- A copy of the packages of an accepted proposal in a folder of choice, made
+  before anything is added to the repository.
+- The commit that publishes an accepted proposal is credited to whoever sent
+  it, with its no-reply address of GitHub.
+- The timer of the notifications is started when the program opens, if the
+  session does not have it running: a session that was already open when the
+  package was installed never started it.
+
+### Changed
+
+- A package above the 100 MB that GitHub accepts is not added to a repository
+  published on GitHub (the review marks it as too big). Before, the push was
+  refused afterwards and the repository was left with a commit that could not
+  be published.
+- When GitHub refuses a push, the error shows the reason it gives (`GH001`, the
+  size limit of a file) and not only the last lines of git.
+- The window of results of Packages says "Done" only when nothing failed, and
+  "Finished with problems" otherwise.
+- The number of proposals next to Proposals is read again as soon as one is
+  accepted or rejected, and not every five minutes.
+- The cleanups of a repository ask for its name to be typed. The deep one warns
+  that every commit disappears and that the proposals of the team that are
+  waiting lose their common history with the repository, so GitHub may close
+  them.
+- When the older kernels cannot be taken out as a proposal is accepted, the
+  packages are published anyway and the problem is reported at the end, as it
+  already was when packages are added.
+- The review of Packages marks as "Older kernel" a package that would be taken
+  out as soon as it is added, because a newer kernel of its variant is in the
+  repository or in the same folder, and it is not added.
+- The timer of the notifications is started when the program opens only if it
+  is enabled: a timer that is masked, or that the package removed, is left
+  alone.
+- In Packages the search can be narrower, so that it and the three buttons fit
+  in one row at the usual width of the window. Its text is one word in the
+  eight languages, so it is not cut.
+- The repository selector of Cleanup has an accessible name, and the statistics
+  are read once when the repository changes, not twice.
+- The commit message of the deep cleanup is in English.
+- Eleven new screenshots, taken with this version in English, with the page of
+  Accounts added. Several captions of the metainfo described the screenshot
+  before or after their own; each one now matches what it shows, in the eight
+  languages, and the README shows the eleven.
+- The notes of this version in the metainfo list every change, in the eight
+  languages.
+
+### Fixed
+
+- After a job was cancelled, the commands that do not start a job of their own
+  failed with "Cancelled": Packages marked every package as not valid and the
+  list of GPG keys could not be read. The cancel flag is now reset when a
+  cancellable command starts and when the last one ends, and cancelling with
+  nothing running does nothing.
+- Cancelling while packages are being added no longer signs and publishes what
+  had already gone in.
+- A cleanup or a publication that failed after its job had started left the
+  job "running" for good, with its Cancel button and its moving bar. The job
+  now ends as failed, with the reason.
+- The backup of a secret key is created readable by its owner only from the
+  first byte. Before, the file was written with the default permissions and
+  restricted afterwards.
+- A short key ID is no longer taken as the reference to a GPG key: it needs at
+  least 16 characters, so it can never match more than one key.
+- A cleanup stops, before committing or pushing anything, if the empty indexes
+  of the repository cannot be signed. Before, that error was ignored.
+- A notification that could not be shown is tried again in the next check.
+  Before, its proposals were marked as told anyway and never came again.
+- The style of the toolbar of Send was written inside the page, so it applied
+  to the whole window. It now belongs to the page.
+- The dialogs that remove or delete something put the focus on Cancel, so
+  Enter no longer confirms them by mistake. Removing an account or a
+  destination asks in the window of the program, not in a dialog of the
+  browser.
+- A repository whose creation or edit fails keeps its form open, a
+  destination can no longer take the identifier of another one, and an error
+  reading the destinations is shown.
+- The interface applies the same rule as the backend for GPG keys: a short key
+  ID is no longer taken as the reference to a key.
+
+### Removed
+
+- The texts of the box "clean before importing" of Proposals, in the eight
+  languages: the box went away in 3.0.0 and they were no longer used.
+- Code that nobody called or that repeated other code: two functions that were
+  never used, the wrappers `conf_value` and `export_signed`, the readers of the
+  codename and the components that `layout` already does, and the copies of the
+  limit of GitHub and of the folder of the settings.
+- Ten texts that nothing used, in the eight languages: `accounts.changeToken`,
+  `accounts.connectedSuccess`, `accounts.disconnectConfirm`,
+  `accounts.disconnectedNotice`, `accounts.statusConnected`,
+  `accounts.statusNotConfigured`, `accounts.testSuccess`,
+  `cleanup.statsTitle`, `packages.historyConfirm` and `packages.historyWarning`.
+
 ## [3.0.0-1] - 2026-11-29
 
 ### Changed
