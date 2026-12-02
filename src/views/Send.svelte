@@ -7,13 +7,11 @@
     FilePlus,
     FolderPlus,
     Trash2,
-    CheckCircle,
     AlertTriangle,
     Package,
     UploadCloud,
     KeyRound,
     CircleUser,
-    ExternalLink,
     X,
   } from "lucide-svelte";
   import { api } from "../lib/api";
@@ -48,7 +46,7 @@
 
   onMount(async () => {
     await checkAuth();
-    const list = await loadTargets();
+    const list = await loadTargets().catch(() => []);
     if ($selectedSendTarget) {
       selectedTarget = $selectedSendTarget;
     } else if (list.length > 0 && !selectedTarget) {
@@ -137,8 +135,7 @@
 
   onDestroy(() => unlistenDrop?.());
 
-  $: resolvedTarget = selectedTarget;
-  $: canSend = resolvedTarget.length > 0 && title.trim().length > 0 && paths.length > 0 && !busy && hasToken;
+  $: canSend = selectedTarget.length > 0 && title.trim().length > 0 && paths.length > 0 && !busy && hasToken;
 
   async function handleSend() {
     if (!canSend) return;
@@ -150,7 +147,7 @@
 
     try {
       const prNumber = await api.invoke<number>("send_proposal", {
-        target: resolvedTarget,
+        target: selectedTarget,
         title: title.trim(),
         description: description.trim(),
         paths,
@@ -313,76 +310,6 @@
     {/if}
   </div>
 
-<style>
-  /* Two equal cells that fill the width: the controls grow to leave no empty
-     space. The bar drops to one row as soon as the measured widths fit. */
-  .send-bar {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .bar-select {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .bar-main,
-  .bar-add,
-  .bar-add2,
-  .bar-reset {
-    justify-content: center;
-  }
-
-  .bar-reset {
-    grid-column: 1 / -1;
-  }
-
-  /* While the widths are measured, every control takes its natural size. */
-  .send-bar.bar-measure > * {
-    width: max-content !important;
-  }
-
-  /* One row while the measured widths fit; there the destination is short on
-     purpose, so a long target name is cut, not the row. */
-  .send-bar--wide {
-    display: flex;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-  }
-
-  .send-bar--wide .bar-select {
-    order: 1;
-    flex: 0 0 160px;
-    width: 160px;
-  }
-
-  .send-bar--wide .bar-main,
-  .send-bar--wide .bar-add,
-  .send-bar--wide .bar-add2,
-  .send-bar--wide .bar-reset {
-    justify-content: flex-start;
-  }
-
-  .send-bar--wide .bar-add {
-    order: 2;
-  }
-
-  .send-bar--wide .bar-add2 {
-    order: 3;
-  }
-
-  .send-bar--wide .bar-reset {
-    order: 4;
-    grid-column: auto;
-  }
-
-  .send-bar--wide .bar-main {
-    order: 5;
-  }
-</style>
-
   <Notice bind:message={notice} />
 
   {#if errorMessage}
@@ -489,3 +416,74 @@
     title={selectedTarget ? $_("send.dropHere", { values: { target: selectedTarget } }) : $_("send.dropHereNoTarget")}
   />
 {/if}
+
+<style>
+  /* Two equal cells that fill the width: the controls grow to leave no empty
+     space. The bar drops to one row as soon as the measured widths fit. */
+  .send-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .bar-select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .bar-main,
+  .bar-add,
+  .bar-add2,
+  .bar-reset {
+    justify-content: center;
+  }
+
+  .bar-reset {
+    grid-column: 1 / -1;
+  }
+
+  /* While the widths are measured, every control takes its natural size. The
+     class is added from the script, so the style must not be scoped to it. */
+  .send-bar:global(.bar-measure) > * {
+    width: max-content !important;
+  }
+
+  /* One row while the measured widths fit; there the destination is short on
+     purpose, so a long target name is cut, not the row. */
+  .send-bar--wide {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+
+  .send-bar--wide .bar-select {
+    order: 1;
+    flex: 0 0 160px;
+    width: 160px;
+  }
+
+  .send-bar--wide .bar-main,
+  .send-bar--wide .bar-add,
+  .send-bar--wide .bar-add2,
+  .send-bar--wide .bar-reset {
+    justify-content: flex-start;
+  }
+
+  .send-bar--wide .bar-add {
+    order: 2;
+  }
+
+  .send-bar--wide .bar-add2 {
+    order: 3;
+  }
+
+  .send-bar--wide .bar-reset {
+    order: 4;
+    grid-column: auto;
+  }
+
+  .send-bar--wide .bar-main {
+    order: 5;
+  }
+</style>

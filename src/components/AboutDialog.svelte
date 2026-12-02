@@ -52,7 +52,7 @@
     <button
       class="mt-4 px-6 py-2 rounded bg-primary hover:bg-primary-hover text-text-bright text-[0.82rem] font-semibold"
       use:autofocus
-          on:click={onClose}
+      on:click={onClose}
     >
       {$_("common.close")}
     </button>

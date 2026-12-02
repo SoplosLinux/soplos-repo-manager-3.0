@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "soplos-repo-manager",
-  "version": "3.0.0-1",
+  "version": "3.0.0-2",
   "identifier": "org.soplos.repomanager",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -75,7 +75,8 @@
           "/usr/share/doc/soplos-repo-manager/screenshots/screenshot07.png": "resources/screenshots/screenshot07.png",
           "/usr/share/doc/soplos-repo-manager/screenshots/screenshot08.png": "resources/screenshots/screenshot08.png",
           "/usr/share/doc/soplos-repo-manager/screenshots/screenshot09.png": "resources/screenshots/screenshot09.png",
-          "/usr/share/doc/soplos-repo-manager/screenshots/screenshot10.png": "resources/screenshots/screenshot10.png"
+          "/usr/share/doc/soplos-repo-manager/screenshots/screenshot10.png": "resources/screenshots/screenshot10.png",
+          "/usr/share/doc/soplos-repo-manager/screenshots/screenshot11.png": "resources/screenshots/screenshot11.png"
         }
       }
     }

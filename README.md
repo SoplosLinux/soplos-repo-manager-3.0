@@ -1,6 +1,6 @@
 # Soplos Repo Manager 3.0
 
-![Version](https://img.shields.io/badge/version-3.0.0--1-blue)
+![Version](https://img.shields.io/badge/version-3.0.0--2-blue)
 ![License](https://img.shields.io/badge/license-GPL--3.0--or--later-green)
 ![Platform](https://img.shields.io/badge/platform-Linux-lightgrey)
 ![Tauri](https://img.shields.io/badge/Tauri-2-orange)
@@ -18,20 +18,21 @@ The program has two roles. The administrator of a repository builds, checks and 
 | | |
 |:---:|:---:|
 | ![Repositories](src-tauri/resources/screenshots/screenshot01.png) **Repositories**: each one with its signing key, its packages and where it is published | ![Packages](src-tauri/resources/screenshots/screenshot02.png) **Packages** of a repository |
-| ![Review](src-tauri/resources/screenshots/screenshot03.png) **Review** before adding: new, upgraded or already there | ![Build](src-tauri/resources/screenshots/screenshot04.png) **Build** a package from a program, with its desktop integration |
+| ![Review](src-tauri/resources/screenshots/screenshot03.png) **Review** before adding: new or already there | ![Build](src-tauri/resources/screenshots/screenshot04.png) **Build** a package from a program, with its desktop integration |
 | ![Check](src-tauri/resources/screenshots/screenshot05.png) **Check** packages before they are published | ![Proposals](src-tauri/resources/screenshots/screenshot06.png) **Proposals** the team sends, to accept or reject |
 | ![Send](src-tauri/resources/screenshots/screenshot07.png) **Send** packages for review | ![Destinations](src-tauri/resources/screenshots/screenshot08.png) **Destinations** proposals are sent to |
-| ![GPG keys](src-tauri/resources/screenshots/screenshot09.png) **GPG keys** that sign the repositories | ![Cleanup](src-tauri/resources/screenshots/screenshot10.png) **Cleanup** of a repository |
+| ![Accounts](src-tauri/resources/screenshots/screenshot09.png) **Accounts** used to send proposals and to publish | ![GPG keys](src-tauri/resources/screenshots/screenshot10.png) **GPG keys** that sign the repositories |
+| ![Cleanup](src-tauri/resources/screenshots/screenshot11.png) **Cleanup** of a repository | |
 
 ## Pages
 
 | Group | Page | What it does |
 |-------|------|--------------|
 | Repository | Repositories | Makes a repository in an empty folder (reprepro, signing key, title, Git address), edits it, and writes the `.sources` file and the install script that users run to add it |
-| | Packages | Lists the packages; adds files or whole folders, gone through with every folder inside, to one or several repositories at once, after a review (new, upgrade, same, older, duplicate, wrong architecture, no Section or Priority); removes packages |
+| | Packages | Lists the packages; adds files or whole folders, gone through with every folder inside, to one or several repositories at once, after a review (new, upgrade, same, older, older kernel, duplicate, wrong architecture, no Section or Priority, too big for GitHub); removes one package or several at once; takes out the older kernels of each variant when a newer one comes in |
 | Build | Build | A package from one program (`/usr/bin`), from a program in a folder (`/opt` with a launcher in `/usr/bin`) or from a folder laid out as the system, with the menu entry, the icon in every size of the hicolor theme and the AppStream metainfo, all named by the same application id |
 | | Check | What reprepro and GitHub would refuse and what software centers need to show the program; lintian on request |
-| Team | Proposals | The pull requests a team sends: accepted (added, signed and published, optionally emptying the repository first) or rejected with a reason |
+| Team | Proposals | The pull requests a team sends: accepted (added, signed and published, with the older kernels of each variant taken out and the commit credited to whoever sent it) or rejected with a reason |
 | | Send | Sends packages to a repository as a pull request |
 | Publish | Destinations | The repositories proposals are sent to |
 | | Accounts | GitHub accounts, with their token in the keyring of the system |

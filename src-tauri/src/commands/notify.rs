@@ -98,16 +98,20 @@ pub fn check_and_notify() -> i32 {
     let fresh: Vec<&(String, String)> = open.iter().filter(|(id, _)| !seen.contains(id)).collect();
 
     // What is open now is what has been told: a proposal that was closed is
-    // forgotten, and comes back as new only if it is opened again.
+    // forgotten, and comes back as new only if it is opened again. It is written
+    // down only once the notification was shown, so one that failed is tried again.
     let now: BTreeSet<String> = open.iter().map(|(id, _)| id.clone()).collect();
-    if let Some(dir) = file.parent() {
-        let _ = std::fs::create_dir_all(dir);
-    }
-    if let Ok(body) = serde_json::to_string(&now) {
-        let _ = std::fs::write(&file, body);
-    }
+    let remember = || {
+        if let Some(dir) = file.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        if let Ok(body) = serde_json::to_string(&now) {
+            let _ = std::fs::write(&file, body);
+        }
+    };
 
     if fresh.is_empty() {
+        remember();
         return 0;
     }
     let texts = texts();
@@ -132,6 +136,7 @@ pub fn check_and_notify() -> i32 {
         .action("default", texts.open);
     match notification.show() {
         Ok(handle) => {
+            remember();
             handle.wait_for_action(|action| {
                 if action == "default" {
                     let program = std::env::current_exe()
@@ -160,4 +165,39 @@ pub fn remember_start_on_proposals(value: bool) {
 #[tauri::command]
 pub fn take_start_on_proposals() -> bool {
     START_ON_PROPOSALS.swap(false, std::sync::atomic::Ordering::Relaxed)
+}
+
+const TIMER: &str = "soplos-repo-manager-proposals.timer";
+
+/// The timer is turned on for every user when the package is installed, but a
+/// session that was already open then never started it, and no notification
+/// came until the next login. When the program opens, it loads the unit files
+/// again and starts the timer if it is not running and it is enabled: a timer
+/// that is not enabled (masked, or removed with the package) is never started.
+/// It works in the background: the window does not wait for systemd.
+pub fn start_timer_in_background() {
+    std::thread::spawn(|| {
+        if !std::path::Path::new("/usr/lib/systemd/user").join(TIMER).is_file() {
+            return;
+        }
+        let quiet = |args: &[&str]| {
+            std::process::Command::new("systemctl")
+                .arg("--user")
+                .args(args)
+                .stdin(std::process::Stdio::null())
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .status()
+                .map(|s| s.success())
+                .unwrap_or(false)
+        };
+        if quiet(&["is-active", "--quiet", TIMER]) {
+            return;
+        }
+        quiet(&["daemon-reload"]);
+        if !quiet(&["is-enabled", "--quiet", TIMER]) {
+            return;
+        }
+        quiet(&["start", TIMER]);
+    });
 }

@@ -17,6 +17,8 @@ use tauri_plugin_dialog::DialogExt;
 const READ_TIMEOUT: Duration = Duration::from_secs(20);
 // A kernel image is about 90 MB: copying it into the pool takes a moment.
 const INCLUDE_TIMEOUT: Duration = Duration::from_secs(300);
+/// GitHub refuses any file above 100 MiB, in a push or through the API.
+pub(crate) const GITHUB_FILE_LIMIT: u64 = 100 * 1024 * 1024;
 
 #[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
@@ -99,8 +101,106 @@ fn compare_versions(a: &str, b: &str) -> Ordering {
     }
 }
 
-/// Every .deb inside `path` (or `path` itself), with the folder it sits in,
-/// written from the name of the dropped folder: "7.3.4/V1".
+/// A kernel image or headers package of Soplos, told into its kind, its variant
+/// and its release: `linux-image-7.3.7-zen1-soplos-zen-v4` is
+/// ("image", "soplos-zen-v4", "7.3.7-zen1"). The release is read from the name
+/// and not from the version of the package, which in these kernels is a plain
+/// "1" for all of them. The patch level of Zen (`zen1`) goes with the release,
+/// so a newer one of the same variant is told by it. The channel (`lts`, `rc`,
+/// `eol`) is part of the name after `soplos`, so each channel is a variant of
+/// its own and never competes with the others. Anything not named like this (a package of Debian,
+/// an application) is None, and is never touched.
+pub(crate) fn kernel_variant(name: &str) -> Option<(&'static str, String, String)> {
+    let (kind, rest) = match (name.strip_prefix("linux-image-"), name.strip_prefix("linux-headers-")) {
+        (Some(rest), _) => ("image", rest),
+        (_, Some(rest)) => ("headers", rest),
+        _ => return None,
+    };
+    let mut parts = rest.split('-');
+    let version = parts.next()?;
+    let numbers: Vec<&str> = version.split('.').collect();
+    if !(2..=3).contains(&numbers.len()) || numbers.iter().any(|n| n.is_empty() || !n.chars().all(|c| c.is_ascii_digit())) {
+        return None;
+    }
+    let zen_tag = |part: &str| part.strip_prefix("zen").is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()));
+    let tail: Vec<&str> = parts.collect();
+    let index = tail.iter().take_while(|part| zen_tag(*part)).count();
+    if tail.get(index) != Some(&"soplos") {
+        return None;
+    }
+    let release = std::iter::once(version).chain(tail[..index].iter().copied()).collect::<Vec<&str>>().join("-");
+    Some((kind, tail[index..].join("-"), release))
+}
+
+/// Of the names of the packages of a distribution, the kernels that a newer
+/// one of the same variant leaves behind: the image and the headers of 7.3.6
+/// when 7.3.7 is there. Only a release strictly lower than the newest of its
+/// variant goes; an equal one stays.
+pub(crate) fn old_kernels(names: &[String]) -> Vec<String> {
+    let mut newest: HashMap<(&'static str, String), String> = HashMap::new();
+    for name in names {
+        let Some((kind, variant, release)) = kernel_variant(name) else { continue };
+        let key = (kind, variant);
+        let better = match newest.get(&key) {
+            Some(best) => compare_versions(&release, best) == Ordering::Greater,
+            None => true,
+        };
+        if better {
+            newest.insert(key, release);
+        }
+    }
+    let mut old: Vec<String> = names
+        .iter()
+        .filter(|name| {
+            let Some((kind, variant, release)) = kernel_variant(name) else { return false };
+            newest.get(&(kind, variant)).is_some_and(|best| compare_versions(&release, best) == Ordering::Less)
+        })
+        .cloned()
+        .collect();
+    old.sort();
+    old.dedup();
+    old
+}
+
+/// The names of the packages reprepro holds in a distribution, once each. It
+/// is asked to reprepro and not read from the indexes, which are not exported
+/// until the end of a job.
+fn reprepro_names(dir_text: &str, codename: &str) -> Result<Vec<String>, String> {
+    let r = run("reprepro", &["-b", dir_text, "list", codename], None, None, READ_TIMEOUT)?;
+    if !r.ok {
+        return Err(r.error("reprepro"));
+    }
+    let mut found: Vec<String> = Vec::new();
+    for line in r.stdout.lines() {
+        // "stable|main|amd64: linux-image-7.3.7-soplos-v1 1"
+        let Some((_, entry)) = line.split_once(": ") else { continue };
+        let Some(name) = entry.split_whitespace().next() else { continue };
+        if !found.iter().any(|n| n == name) {
+            found.push(name.to_string());
+        }
+    }
+    Ok(found)
+}
+
+/// After kernels come in: takes out of the distribution the older kernels of
+/// each variant, the image and the headers (the metapackage keeps its name and
+/// is replaced by reprepro itself). One call to reprepro, and the indexes are
+/// exported once afterwards, with the rest of the job. Returns what it took out.
+pub(crate) fn retire_old_kernels(dir: &Path, codename: &str) -> Result<Vec<String>, String> {
+    let dir_text = dir.to_string_lossy().to_string();
+    let old = old_kernels(&reprepro_names(&dir_text, codename)?);
+    if old.is_empty() {
+        return Ok(old);
+    }
+    let mut args = vec!["-b", dir_text.as_str(), "--export=silent-never", "remove", codename];
+    args.extend(old.iter().map(String::as_str));
+    let r = run("reprepro", &args, None, None, INCLUDE_TIMEOUT)?;
+    if !r.ok {
+        return Err(r.error("reprepro"));
+    }
+    Ok(old)
+}
+
 /// The .deb files inside the folders and files given, in every subfolder, for
 /// the Send page. Unlike scan_packages it needs no repository: whoever sends a
 /// proposal may have none (a collaborator of the team), and nothing is compared
@@ -117,6 +217,8 @@ pub fn find_debs(paths: Vec<String>) -> Vec<String> {
     debs
 }
 
+/// Every .deb inside `path` (or `path` itself), with the folder it sits in,
+/// written from the name of the dropped folder: "7.3.4/V1".
 pub(crate) fn collect_debs(path: &Path, root_label: &str, out: &mut Vec<(PathBuf, String)>) {
     if path.is_file() {
         if path.extension().is_some_and(|x| x == "deb") {
@@ -151,8 +253,11 @@ pub struct Candidate {
     pub version: String,
     pub architecture: String,
     pub size: u64,
-    /// new, upgrade, same, older, duplicate, wrongArch, noSection or invalid.
-    /// Only new and upgrade are added.
+    /// new, upgrade, same, older, duplicate, wrongArch, noSection, tooBig,
+    /// olderKernel or invalid. Only new and upgrade are added. tooBig: a file
+    /// above the limit of GitHub for a repository that is published there.
+    /// olderKernel: a kernel older than the newest of its variant, which would
+    /// be taken out as soon as it is added.
     pub status: String,
     /// The version the repository has now, when it has one.
     pub current: Option<String>,
@@ -245,9 +350,16 @@ pub fn scan_packages(paths: Vec<String>) -> Result<Vec<Candidate>, String> {
         }
     }
 
+    let on_github = repo.git_url.contains("github.com");
     for c in candidates.iter_mut().filter(|c| c.status.is_empty()) {
         if c.architecture != "all" && !architectures.contains(&c.architecture) {
             c.status = "wrongArch".to_string();
+            continue;
+        }
+        // GitHub would refuse the push and the repository would be left with
+        // a commit that cannot be published.
+        if on_github && c.size > GITHUB_FILE_LIMIT {
+            c.status = "tooBig".to_string();
             continue;
         }
         c.current = current.get(&(c.name.clone(), c.architecture.clone())).cloned();
@@ -260,6 +372,16 @@ pub fn scan_packages(paths: Vec<String>) -> Result<Vec<Candidate>, String> {
             },
         }
         .to_string();
+    }
+    // A kernel older than the newest of its variant, in the repository or among
+    // the packages dropped, would be taken out as soon as it is added.
+    let mut names: Vec<String> = current.keys().map(|(name, _)| name.clone()).collect();
+    names.extend(candidates.iter().filter(|c| c.status == "new" || c.status == "upgrade").map(|c| c.name.clone()));
+    let older = old_kernels(&names);
+    for c in candidates.iter_mut().filter(|c| c.status == "new" || c.status == "upgrade") {
+        if older.contains(&c.name) {
+            c.status = "olderKernel".to_string();
+        }
     }
     candidates.sort_by(|a, b| a.group.cmp(&b.group).then(a.name.cmp(&b.name)));
     Ok(candidates)
@@ -298,6 +420,8 @@ pub struct RepoResult {
     /// Packages that this repository already had at the same or a newer version.
     pub skipped: usize,
     pub failed: Vec<Failure>,
+    /// Kernels taken out because a newer one of their variant came in.
+    pub retired: Vec<String>,
     pub published: bool,
     /// Why it was not published: no Git address, or the error of the push.
     pub publish_error: Option<String>,
@@ -334,6 +458,7 @@ fn import_missing(dir: &Path, packages: &[RepoPackage]) {
 /// repository without changing its packages.
 #[tauri::command(async)]
 pub fn republish(app: tauri::AppHandle, name: String) -> RepoResult {
+    let _scope = super::run::cancel_scope();
     let mut result = RepoResult { repo: name.clone(), ..Default::default() };
     let work = repos::by_name(&name).and_then(|repo| finish(&app, &repo, "Update repository", &mut result));
     if let Err(e) = work {
@@ -346,7 +471,7 @@ pub fn republish(app: tauri::AppHandle, name: String) -> RepoResult {
 /// the packages, and the Release signed again with it. What Packages and an
 /// accepted proposal both do before publishing.
 pub(crate) fn export_with_store(dir: &Path, repo: &repos::Repo) -> Result<(), String> {
-    repos::export_signed(dir)?;
+    repos::export(dir)?;
     let packages = read_indexes(dir);
     import_missing(dir, &packages);
     let names: Vec<String> = packages.into_iter().map(|p| p.name).collect();
@@ -365,7 +490,11 @@ fn finish(app: &tauri::AppHandle, repo: &repos::Repo, message: &str, result: &mu
     logger.step("signExport", &[]);
     tell(app, &repo.name, "store", 0, 0, "");
     logger.step("appstream", &[]);
-    export_with_store(&dir, repo)?;
+    if let Err(e) = export_with_store(&dir, repo) {
+        logger.step("error", &[("error", &e)]);
+        logger.done(false);
+        return Err(e);
+    }
     if repo.git_url.trim().is_empty() {
         result.publish_error = Some("no-git".to_string());
         logger.step("localOnly", &[]);
@@ -395,6 +524,7 @@ fn finish(app: &tauri::AppHandle, repo: &repos::Repo, message: &str, result: &mu
 /// the others.
 #[tauri::command(async)]
 pub fn add_packages(app: tauri::AppHandle, paths: Vec<String>, repos: Vec<String>) -> Vec<RepoResult> {
+    let _scope = super::run::cancel_scope();
     // What each file is, read once for every repository.
     let debs: Vec<(String, String, Option<(String, String, String)>)> = paths
         .iter()
@@ -448,8 +578,19 @@ pub fn add_packages(app: tauri::AppHandle, paths: Vec<String>, repos: Vec<String
                         Err(e) => result.failed.push(Failure { file: file.clone(), error: e }),
                     }
                 }
+                if super::run::IS_CANCELLED.load(std::sync::atomic::Ordering::SeqCst) {
+                    return Err("Cancelled".to_string());
+                }
                 if included.is_empty() {
                     return Ok(());
+                }
+                // After adding, the older kernels are taken out of the whole
+                // repository: any image or headers whose release is lower than the
+                // newest of its variant, whether or not that variant came in now.
+                // They carry the version in their name, so reprepro would keep them.
+                match retire_old_kernels(&dir, &layout.codename) {
+                    Ok(old) => result.retired = old,
+                    Err(e) => result.failed.push(Failure { file: "old kernels".to_string(), error: e }),
                 }
                 // The metainfo, icon and screenshots of each application, for the software centers.
                 tell(&app, name, "store", 0, 0, "");
@@ -459,7 +600,11 @@ pub fn add_packages(app: tauri::AppHandle, paths: Vec<String>, repos: Vec<String
                         result.failed.push(Failure { file, error: e });
                     }
                 }
-                let message = format!("Add {} packages", included.len());
+                let message = if result.retired.is_empty() {
+                    format!("Add {} packages", included.len())
+                } else {
+                    format!("Add {} packages, retire {} older ones", included.len(), result.retired.len())
+                };
                 finish(&app, &repo, &message, &mut result)
             })();
             if let Err(e) = work {
@@ -470,23 +615,34 @@ pub fn add_packages(app: tauri::AppHandle, paths: Vec<String>, repos: Vec<String
         .collect()
 }
 
-/// Takes a package out of the repository in use, and publishes it again.
+/// Whether this can be the name of a Debian package: it starts with a letter
+/// or a digit, so it is never taken for an option of reprepro.
+fn is_package_name(name: &str) -> bool {
+    name.chars().next().is_some_and(|c| c.is_ascii_alphanumeric()) && name.chars().all(|c| c.is_ascii_alphanumeric() || "+-.".contains(c))
+}
+
+/// Takes one or several packages out of the repository in use at once: one call to
+/// reprepro, and the indexes, the signature and the publication are made once,
+/// not once for each package.
 #[tauri::command(async)]
-pub fn remove_package(app: tauri::AppHandle, name: String) -> Result<RepoResult, String> {
-    let valid = !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || "+-.".contains(c));
-    if !valid {
+pub fn remove_packages(app: tauri::AppHandle, names: Vec<String>) -> Result<RepoResult, String> {
+    let _scope = super::run::cancel_scope();
+    if names.is_empty() || names.iter().any(|n| !is_package_name(n)) {
         return Err("Not a name of a package".to_string());
     }
     let repo = repos::active()?;
     let dir = PathBuf::from(&repo.dir);
     let dir_text = dir.to_string_lossy().to_string();
     let codename = repos::layout(&dir).codename;
-    let r = run("reprepro", &["-b", &dir_text, "--export=silent-never", "remove", &codename, &name], None, None, READ_TIMEOUT)?;
+    let mut args = vec!["-b", dir_text.as_str(), "--export=silent-never", "remove", codename.as_str()];
+    args.extend(names.iter().map(String::as_str));
+    let r = run("reprepro", &args, None, None, INCLUDE_TIMEOUT)?;
     if !r.ok {
         return Err(r.error("reprepro"));
     }
     let mut result = RepoResult { repo: repo.name.clone(), ..Default::default() };
-    finish(&app, &repo, &format!("Remove {name}"), &mut result)?;
+    let message = if names.len() == 1 { format!("Remove {}", names[0]) } else { format!("Remove {} packages", names.len()) };
+    finish(&app, &repo, &message, &mut result)?;
     Ok(result)
 }
 
@@ -527,6 +683,89 @@ mod tests {
         let groups: Vec<&str> = found.iter().map(|(_, g)| g.as_str()).collect();
         assert_eq!(groups, vec!["7.3.4/V1", "7.3.4/V2"]);
         let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_kernel_is_told_by_its_variant_and_its_release() {
+        let v = |name: &str| kernel_variant(name);
+        let k = |kind: &'static str, variant: &str, release: &str| Some((kind, variant.to_string(), release.to_string()));
+        assert_eq!(v("linux-image-7.3.7-soplos-bore-ntsync-v4"), k("image", "soplos-bore-ntsync-v4", "7.3.7"));
+        assert_eq!(v("linux-headers-7.3.7-soplos-bore-ntsync-v4"), k("headers", "soplos-bore-ntsync-v4", "7.3.7"));
+        // The long-term kernels are variants of their own.
+        assert_eq!(v("linux-image-6.18.66-soplos-lts-bore-ntsync-v4"), k("image", "soplos-lts-bore-ntsync-v4", "6.18.66"));
+        // The patch level of Zen goes with the release.
+        assert_eq!(v("linux-image-7.3.7-zen1-soplos-zen-v4"), k("image", "soplos-zen-v4", "7.3.7-zen1"));
+        assert_eq!(v("linux-image-6.18.66-zen1-soplos-lts-zen-v1"), k("image", "soplos-lts-zen-v1", "6.18.66-zen1"));
+        assert_eq!(v("linux-image-7.3.7-soplos-v3"), k("image", "soplos-v3", "7.3.7"));
+        // What is not a kernel of Soplos is left alone.
+        assert_eq!(v("linux-soplos-bore-ntsync-v4"), None);
+        assert_eq!(v("linux-libc-dev"), None);
+        assert_eq!(v("linux-image-6.1.0-18-amd64"), None);
+        assert_eq!(v("linux-image-amd64"), None);
+        assert_eq!(v("soplos-welcome"), None);
+        assert_eq!(v("linux-image-7.3.x-soplos-v1"), None);
+    }
+
+    fn names(items: &[&str]) -> Vec<String> {
+        items.iter().map(|n| n.to_string()).collect()
+    }
+
+    #[test]
+    fn the_older_kernel_of_a_variant_goes_when_a_newer_one_comes() {
+        // The version of the package is "1" in all of them: the release is in the name.
+        let repo = names(&[
+            "linux-image-7.3.6-soplos-bore-ntsync-v4",
+            "linux-headers-7.3.6-soplos-bore-ntsync-v4",
+            "linux-image-7.3.7-soplos-bore-ntsync-v4",
+            "linux-headers-7.3.7-soplos-bore-ntsync-v4",
+            // The long-term kernel of the same flavour stays.
+            "linux-image-6.18.66-soplos-lts-bore-ntsync-v4",
+            "linux-headers-6.18.66-soplos-lts-bore-ntsync-v4",
+            // The metapackage has one name for all versions: reprepro replaces it.
+            "linux-soplos-bore-ntsync-v4",
+        ]);
+        assert_eq!(old_kernels(&repo), vec!["linux-headers-7.3.6-soplos-bore-ntsync-v4", "linux-image-7.3.6-soplos-bore-ntsync-v4"]);
+    }
+
+    #[test]
+    fn a_new_series_takes_the_place_of_the_old_one_in_its_variant() {
+        let repo = names(&["linux-image-7.3.7-soplos-v3", "linux-image-7.4.0-soplos-v3", "linux-image-7.4.0-soplos-v2"]);
+        assert_eq!(old_kernels(&repo), vec!["linux-image-7.3.7-soplos-v3"]);
+    }
+
+    #[test]
+    fn two_digit_releases_are_compared_as_numbers() {
+        let repo = names(&["linux-image-6.18.9-soplos-lts-v3", "linux-image-6.18.10-soplos-lts-v3"]);
+        assert_eq!(old_kernels(&repo), vec!["linux-image-6.18.9-soplos-lts-v3"]);
+    }
+
+    #[test]
+    fn a_zen_kernel_is_replaced_by_the_next_release() {
+        let repo = names(&["linux-image-7.3.7-zen1-soplos-zen-v4", "linux-image-7.3.8-zen1-soplos-zen-v4"]);
+        assert_eq!(old_kernels(&repo), vec!["linux-image-7.3.7-zen1-soplos-zen-v4"]);
+    }
+
+    #[test]
+    fn nothing_that_is_not_a_kernel_of_soplos_is_removed() {
+        let repo = names(&["linux-image-6.1.0-18-amd64", "linux-image-6.5.0-18-amd64", "soplos-welcome", "linux-libc-dev"]);
+        assert!(old_kernels(&repo).is_empty());
+        assert!(old_kernels(&[]).is_empty());
+    }
+
+    #[test]
+    fn the_same_name_twice_removes_nothing() {
+        let repo = names(&["linux-image-7.3.7-soplos-v1", "linux-image-7.3.7-soplos-v1"]);
+        assert!(old_kernels(&repo).is_empty());
+    }
+
+    #[test]
+    fn the_names_of_packages_that_can_be_removed() {
+        assert!(is_package_name("linux-image-7.3.7-soplos-bore-ntsync-v4"));
+        assert!(is_package_name("g++"));
+        assert!(!is_package_name(""));
+        assert!(!is_package_name("a b"));
+        assert!(!is_package_name("a;b"));
+        assert!(!is_package_name("-b"));
     }
 
     #[test]

@@ -158,6 +158,8 @@
     // GitHub is asked every five minutes while the window is open.
     readPending();
     const pendingTimer = setInterval(readPending, 5 * 60 * 1000);
+    // After a proposal is accepted or rejected, the number is read again at once.
+    window.addEventListener("proposals-changed", readPending);
     (async () => {
       try {
         // The button of the notification opens the program on Proposals.
@@ -196,6 +198,7 @@
       unlisten?.();
       unlistenView?.();
       clearInterval(pendingTimer);
+      window.removeEventListener("proposals-changed", readPending);
     };
   });
 

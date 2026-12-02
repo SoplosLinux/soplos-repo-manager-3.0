@@ -166,10 +166,11 @@ fn protections() -> std::collections::HashMap<String, bool> {
 }
 
 /// Whether `reference` (a long ID or a fingerprint, as a repository stores it)
-/// names the key with this fingerprint.
+/// names the key with this fingerprint. A short ID is never accepted: it could
+/// match more than one key.
 fn names_key(reference: &str, fingerprint: &str) -> bool {
     let r = reference.trim().to_uppercase();
-    !r.is_empty() && fingerprint.to_uppercase().ends_with(&r)
+    r.len() >= 16 && fingerprint.to_uppercase().ends_with(&r)
 }
 
 fn secret_keys() -> Result<Vec<SigningKey>, String> {
@@ -336,14 +337,21 @@ pub fn export_public_key(fingerprint: String, path: String, armor: bool) -> Resu
 pub fn backup_secret_key(fingerprint: String, path: String) -> Result<(), String> {
     let key = known_key(&fingerprint)?;
     // No --batch: gpg-agent must be free to ask for the passphrase.
-    let run = gpg(&["--yes", "--armor", "--output", &path, "--export-secret-keys", &key.fingerprint], None, PASSPHRASE_TIMEOUT)?;
-    let written = std::fs::metadata(&path).map(|m| m.len() > 0).unwrap_or(false);
-    if !(run.ok && written) {
-        let _ = std::fs::remove_file(&path);
+    let run = gpg(&["--yes", "--armor", "--export-secret-keys", &key.fingerprint], None, PASSPHRASE_TIMEOUT)?;
+    if !(run.ok && run.stdout.contains("BEGIN PGP PRIVATE KEY BLOCK")) {
         return Err(gpg_error(&run));
     }
-    use std::os::unix::fs::PermissionsExt;
-    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).map_err(|e| e.to_string())
+    // The file is created readable by its owner only, so the secret key is
+    // never on disk with wider permissions, not even for a moment.
+    use std::io::Write;
+    use std::os::unix::fs::OpenOptionsExt;
+    let _ = std::fs::remove_file(&path);
+    let mut file = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&path).map_err(|e| e.to_string())?;
+    if let Err(e) = file.write_all(run.stdout.as_bytes()) {
+        let _ = std::fs::remove_file(&path);
+        return Err(e.to_string());
+    }
+    Ok(())
 }
 
 /// Deletes a key from the keyring. A key that signs a repository is refused.
@@ -432,6 +440,8 @@ uid:u::::1746000000::HASH::Kernels \\x3a team <k@soplos.org>::::::::::0:
         assert!(names_key("3b23f6613dad1c29", fpr));
         assert!(names_key(fpr, fpr));
         assert!(!names_key("", fpr));
+        assert!(!names_key("C29", fpr));
+        assert!(!names_key("F6613DAD1C29", fpr));
         assert!(!names_key("5992F2A3B0B77EF0", fpr));
     }
 

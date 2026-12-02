@@ -187,7 +187,7 @@
     "copySources": "Copy the address"
   },
   "packages": {
-    "search": "Search packages",
+    "search": "Search",
     "columns": {
       "name": "Name",
       "version": "Version",
@@ -212,8 +212,6 @@
     "publishTo": "Add them to",
     "otherRepos": "The states above are the ones of {repo}. Every other repository only gets the packages it does not have at the same or a newer version.",
     "noGit": "{repos}: no Git address, so it is updated on this computer and not published. Set it in Repositories.",
-    "historyWarning": "{repos}: this first time, its Git history is replaced by the files of now, in one commit. apt does not notice; whoever cloned it has to clone it again.",
-    "historyConfirm": "Replace the history",
     "stage": {
       "adding": "{repo}: adding {file} ({n} of {total})",
       "store": "{repo}: preparing the data for the software centers",
@@ -228,6 +226,12 @@
     "remove": "Remove",
     "removeTitle": "Remove {name}?",
     "removeText": "The package leaves {repo}, and its file is deleted from the pool. The repository is signed and published again.",
+    "removeManyTitle": "Remove {count} packages?",
+    "removeManyText": "The packages leave {repo}, and their files are deleted from the pool. The repository is signed and published once.",
+    "removeSelected": "Remove selected ({count})",
+    "selectShown": "Select all the packages shown",
+    "retired": "Older kernels taken out because a newer one came in: {count}",
+    "doneWithProblems": "Finished with problems",
     "status": {
       "new": "New",
       "upgrade": "Newer",
@@ -236,6 +240,8 @@
       "duplicate": "Repeated",
       "wrongArch": "Architecture not in the repository",
       "noSection": "No Section or Priority: reprepro would skip it",
+      "tooBig": "Over the 100 MB that GitHub accepts",
+      "olderKernel": "Older kernel: it would be taken out as soon as it is added",
       "invalid": "Not a valid package"
     },
     "republishConfirmText": "Do you want to regenerate metadata, sign with GPG, and publish repository {repo} to Git?"
@@ -308,7 +314,6 @@
   "cleanup": {
     "intro": "Repository maintenance and cleanup. Allows emptying existing packages to start fresh or resetting Git history.",
     "selectRepo": "Repository to clean",
-    "statsTitle": "Disk Space Usage",
     "poolSize": "Packages (pool):",
     "gitSize": "Git history (.git):",
     "totalSize": "Total disk size:",
@@ -322,7 +327,8 @@
     "deepCleanDesc": "Removes all packages from the repository and squashes Git history into a single clean initial commit. Reduces local and remote repository size to the absolute minimum.",
     "startClean": "Run deep cleanup",
     "confirmTitle": "Run deep cleanup of {repo}?",
-    "confirmText": "This action will remove all packages and reset Git history to a single empty commit. The repository will be reset to zero, ready for new packages.",
+    "confirmText": "This action will remove all packages and reset Git history to a single empty commit: every earlier commit disappears, and the proposals of the team that are waiting lose their common history with the repository, so GitHub may close them. The repository will be reset to zero, ready for new packages.",
+    "typeToConfirm": "Type the name of the repository ({repo}) to confirm:",
     "cleaning": "Processing repository cleanup... Please wait.",
     "success": "Cleanup completed successfully.",
     "refresh": "Refresh data",
@@ -442,6 +448,8 @@
       "closePr": "Closing pull request #{number} on GitHub…",
       "deleteBranch": "Deleting the remote branch {branch}…",
       "accepted": "Proposal accepted and published.",
+      "retired": "Older kernels taken out ({count}): {list}",
+      "saveCopy": "Saving a copy of the packages in {dir}…",
       "checkTitle": "Checking {count, plural, one {# package} other {# packages}}",
       "checking": "Checking {n} of {total}: {file}"
     }
@@ -491,9 +499,11 @@
     "reasonPlaceholder": "e.g. Missing dependencies or failed verification...",
     "acceptTitle": "Accept proposal #{number}?",
     "confirmAccept": "Accept & publish",
-    "acceptExplanation": "{count} packages will be imported into {repo}, signed with GPG, and published to main.",
-    "cleanFirstLabel": "Clean existing packages before importing (Pre-clean)",
-    "cleanFirstHint": "Careful: it removes ALL the packages of the repository, not only the ones of this proposal, and leaves only the ones it brings. Tick it only to rebuild the whole repository."
+    "acceptExplanation": "{count} packages will be imported into {repo}, signed with GPG, and published to main. The commit is credited to whoever sent the proposal, and the older kernels of the same variants are taken out.",
+    "copyLabel": "Copy of the packages",
+    "copyNone": "No copy",
+    "copyChoose": "Choose folder",
+    "copyClear": "No copy"
   },
   "accounts": {
     "noKeyringTitle": "There is no keyring in this session",
@@ -501,18 +511,11 @@
     "title": "Accounts & Authentication",
     "subtitle": "Manage your GitHub account to submit packages and collaborate with the team.",
     "goToSend": "Go to Send",
-    "connectedSuccess": "Successfully connected as @{login}",
-    "disconnectedNotice": "Account disconnected and token removed.",
-    "disconnectConfirm": "Are you sure you want to disconnect your GitHub account and delete the stored token?",
-    "testSuccess": "Connection verified successfully as @{login}",
-    "statusConnected": "Connected",
-    "statusNotConfigured": "Not configured",
     "publicRepos": "public repositories",
     "testConnection": "Test connection",
     "testing": "Testing the connection with GitHub…",
     "connectionOk": "Connection works: signed in as {login}.",
     "connectionFailed": "The connection failed: {error}",
-    "changeToken": "Change token",
     "disconnect": "Disconnect",
     "tokenExplanation": "To submit package proposals to remote repositories, you only need a GitHub Personal Access Token (classic) with the \"repo\" scope. You do not need local repositories or GPG keys.",
     "howToGetTokenTitle": "How to get your token:",
@@ -552,6 +555,7 @@
     "fieldUrl": "Git URL (HTTPS or SSH)",
     "fieldBranch": "Publishing branch",
     "fieldDesc": "Description (optional)",
-    "descPlaceholder": "Optional description"
+    "descPlaceholder": "Optional description",
+    "idTaken": "There is already a destination with this identifier."
   }
 }

@@ -29,6 +29,9 @@
   let targetUrl = "";
   let targetBranch = "main";
 
+  // A new destination cannot take the identifier of another one: it would replace it.
+  $: idTaken = !isEditing && $targets.some((t) => t.id === targetId.trim());
+
   async function load() {
     loading = true;
     errorMessage = null;
@@ -74,7 +77,7 @@
   }
 
   async function saveTarget() {
-    if (!targetId.trim() || !targetUrl.trim()) return;
+    if (!targetId.trim() || !targetUrl.trim() || idTaken) return;
     busy = true;
     errorMessage = null;
 
@@ -97,8 +100,13 @@
     }
   }
 
-  async function removeTarget(id: string) {
-    if (!confirm($_("targets.deleteConfirm"))) return;
+  // The destination to remove, asked for in a dialog of the program.
+  let removeId: string | null = null;
+
+  async function confirmRemove() {
+    const id = removeId;
+    removeId = null;
+    if (!id) return;
     try {
       await api.invoke("remove_target", { id });
       await loadTargets();
@@ -162,7 +170,7 @@
                 <button
                   class="text-text-muted hover:text-danger p-1 rounded transition-colors cursor-pointer"
                   title={$_("targets.delete")}
-                  on:click={() => removeTarget(target.id)}
+                  on:click={() => (removeId = target.id)}
                 >
                   <Trash2 size={13} />
                 </button>
@@ -204,6 +212,16 @@
   {/if}
 </div>
 
+{#if removeId}
+  <Modal
+    variant="danger"
+    title={$_("targets.deleteConfirm")}
+    confirmLabel={$_("targets.delete")}
+    onClose={() => (removeId = null)}
+    onConfirm={confirmRemove}
+  />
+{/if}
+
 <!-- Modal: Add / Edit Target -->
 {#if modalOpen}
   <Modal
@@ -212,7 +230,7 @@
     title={isEditing ? $_("targets.editCustomTitle") : $_("targets.addCustomTitle")}
     confirmLabel={$_("common.save")}
     cancelLabel={$_("common.cancel")}
-    confirmDisabled={busy || !targetId.trim() || !targetUrl.trim()}
+    confirmDisabled={busy || !targetId.trim() || !targetUrl.trim() || idTaken}
     onClose={() => (modalOpen = false)}
     onConfirm={saveTarget}
   >
@@ -228,6 +246,9 @@
           bind:value={targetId}
           disabled={isEditing}
         />
+        {#if idTaken}
+          <span class="mt-1 block text-[0.72rem] text-warning">{$_("targets.idTaken")}</span>
+        {/if}
       </div>
 
       <div>

@@ -43,7 +43,7 @@ struct Store {
     repos: Vec<Repo>,
 }
 
-fn config_home() -> PathBuf {
+pub(crate) fn config_home() -> PathBuf {
     if let Some(dir) = std::env::var_os("XDG_CONFIG_HOME").filter(|d| !d.is_empty()) {
         return PathBuf::from(dir);
     }
@@ -149,11 +149,6 @@ pub(crate) fn by_name(name: &str) -> Result<Repo, String> {
     Ok(repo)
 }
 
-/// A field of conf/distributions, as reprepro reads it.
-pub(crate) fn conf_value(dir: &Path, field: &str) -> Option<String> {
-    conf_field(dir, field)
-}
-
 /// The distribution, components and architectures of a reprepro repository.
 pub(crate) struct Layout {
     pub codename: String,
@@ -172,13 +167,8 @@ pub(crate) fn layout(dir: &Path) -> Layout {
     }
 }
 
-/// Signs the indexes again, after the packages or the settings change.
-pub(crate) fn export_signed(dir: &Path) -> Result<(), String> {
-    export(dir)
-}
-
 /// The value of `field` in the settings of reprepro (the first distribution).
-fn conf_field(dir: &Path, field: &str) -> Option<String> {
+pub(crate) fn conf_field(dir: &Path, field: &str) -> Option<String> {
     let raw = fs::read_to_string(dir.join("conf/distributions")).ok()?;
     let prefix = format!("{field}:");
     raw.lines().find_map(|l| l.strip_prefix(&prefix)).map(|v| v.trim().to_string())
@@ -276,8 +266,8 @@ pub fn set_active_repo(name: String) -> Result<(), String> {
     save(&store)
 }
 
-/// Signs the indexes again, after a change of its settings or key.
-fn export(dir: &Path) -> Result<(), String> {
+/// Signs the indexes again, after the packages, the settings or the key change.
+pub(crate) fn export(dir: &Path) -> Result<(), String> {
     let dir_text = dir.to_string_lossy().to_string();
     let run = run("reprepro", &["-b", &dir_text, "--ignore=unknownfield", "export"], None, None, EXPORT_TIMEOUT)?;
     if run.ok {
@@ -496,28 +486,6 @@ fn raw_base(repo: &Repo) -> Option<String> {
     }
 }
 
-/// Returns the codename used in conf/distributions (first Codename: line).
-fn repo_codename(dir: &std::path::Path) -> String {
-    fs::read_to_string(dir.join("conf/distributions"))
-        .ok()
-        .and_then(|conf| {
-            conf.lines()
-                .find_map(|l| l.strip_prefix("Codename:").map(|v| v.trim().to_string()))
-        })
-        .unwrap_or_else(|| "stable".to_string())
-}
-
-/// Returns the components from conf/distributions (first Components: line).
-fn repo_components(dir: &std::path::Path) -> String {
-    fs::read_to_string(dir.join("conf/distributions"))
-        .ok()
-        .and_then(|conf| {
-            conf.lines()
-                .find_map(|l| l.strip_prefix("Components:").map(|v| v.trim().to_string()))
-        })
-        .unwrap_or_else(|| "main".to_string())
-}
-
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct InstallScript {
@@ -544,8 +512,9 @@ pub fn generate_install_script(name: String) -> Result<InstallScript, String> {
     let base = raw_base(&repo)
         .ok_or_else(|| "The repository has no GitHub URL: edit it and add the Git URL before making the script".to_string())?;
 
-    let codename = repo_codename(&dir);
-    let components = repo_components(&dir);
+    let layout = layout(&dir);
+    let codename = layout.codename;
+    let components = layout.components.join(" ");
 
     // The list filename without extension becomes the keyring name.
     let stem = repo.list_filename

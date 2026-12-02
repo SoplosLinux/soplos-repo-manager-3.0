@@ -29,7 +29,7 @@ function isSupported(locale: string | null | undefined): locale is SupportedLoca
   return !!locale && (SUPPORTED_LOCALES as readonly string[]).includes(locale);
 }
 
-// A manual pick from the language switcher (Customization tab) always wins.
+// A manual pick from the language switcher (at the bottom of the sidebar) always wins.
 // Without one, fall back to the desktop's own locale (WebKitGTK's
 // navigator.language reflects the session's LANG, same as 2.x's gettext
 // picked it up) — down to the base language for regional variants like

@@ -12,14 +12,13 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use super::packages::collect_debs;
+use super::packages::{collect_debs, GITHUB_FILE_LIMIT};
 use super::repos;
 use super::run::{run, JobLogger, IS_CANCELLED};
 
 const READ: Duration = Duration::from_secs(60);
 const LINTIAN: Duration = Duration::from_secs(300);
-/// GitHub refuses files over 100 MiB and warns from 50 MiB.
-const GITHUB_LIMIT: u64 = 100 * 1024 * 1024;
+/// GitHub warns from 50 MiB; the limit it refuses at is GITHUB_FILE_LIMIT.
 const GITHUB_WARN: u64 = 50 * 1024 * 1024;
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
@@ -316,7 +315,7 @@ pub(crate) fn check_one(path: &Path, group: String, repo_architectures: &[String
         findings.push(finding("archNotInRepo", "warning", &[("arch", &out.architecture), ("list", &repo_architectures.join(", "))]));
     }
     let mib = format!("{:.1}", size as f64 / 1024.0 / 1024.0);
-    if size > GITHUB_LIMIT {
+    if size > GITHUB_FILE_LIMIT {
         findings.push(finding("tooBig", "error", &[("size", &mib)]));
     } else if size > GITHUB_WARN {
         findings.push(finding("big", "warning", &[("size", &mib)]));
@@ -339,17 +338,19 @@ pub(crate) fn check_one(path: &Path, group: String, repo_architectures: &[String
 
     // lintian is slow (minutes on a kernel) and pedantic: only when asked for.
     out.lintian = if with_lintian { lintian(&path_text) } else { None };
-    if !with_lintian {
-    } else if let Some(lines) = &out.lintian {
-        let errors = lines.iter().filter(|l| l.starts_with("E:")).count();
-        let warnings = lines.iter().filter(|l| l.starts_with("W:")).count();
-        findings.push(match (errors, warnings) {
-            (0, 0) => finding("lintianClean", "ok", &[]),
-            (0, w) => finding("lintianWarnings", "info", &[("count", &w.to_string())]),
-            (e, w) => finding("lintianErrors", "info", &[("errors", &e.to_string()), ("warnings", &w.to_string())]),
-        });
-    } else {
-        findings.push(finding("noLintian", "info", &[]));
+    if with_lintian {
+        match &out.lintian {
+            Some(lines) => {
+                let errors = lines.iter().filter(|l| l.starts_with("E:")).count();
+                let warnings = lines.iter().filter(|l| l.starts_with("W:")).count();
+                findings.push(match (errors, warnings) {
+                    (0, 0) => finding("lintianClean", "ok", &[]),
+                    (0, w) => finding("lintianWarnings", "info", &[("count", &w.to_string())]),
+                    (e, w) => finding("lintianErrors", "info", &[("errors", &e.to_string()), ("warnings", &w.to_string())]),
+                });
+            }
+            None => findings.push(finding("noLintian", "info", &[])),
+        }
     }
 
     out.level = if findings.iter().any(|f| f.level == "error") {
@@ -385,6 +386,7 @@ fn gather(paths: &[String]) -> Vec<(PathBuf, String)> {
 /// returns what was checked until then.
 #[tauri::command(async)]
 pub fn check_packages(app: tauri::AppHandle, paths: Vec<String>, lintian: bool) -> Vec<DebCheck> {
+    let _scope = super::run::cancel_scope();
     let architectures = repos::active().map(|r| repos::layout(Path::new(&r.dir)).architectures).unwrap_or_default();
     let found = gather(&paths);
     let total = found.len().to_string();

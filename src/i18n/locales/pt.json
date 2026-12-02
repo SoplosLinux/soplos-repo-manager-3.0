@@ -187,7 +187,7 @@
     "copySources": "Copiar o endereço"
   },
   "packages": {
-    "search": "Procurar pacotes",
+    "search": "Procurar",
     "columns": {
       "name": "Nome",
       "version": "Versão",
@@ -212,8 +212,6 @@
     "publishTo": "Adicioná-los a",
     "otherRepos": "Os estados acima são os de {repo}. Cada um dos outros repositórios só recebe os pacotes que não tenha na mesma versão ou numa mais recente.",
     "noGit": "{repos}: sem endereço Git, por isso é atualizado neste computador e não é publicado. Configura-o em Repositórios.",
-    "historyWarning": "{repos}: desta primeira vez, o seu histórico Git é substituído pelos ficheiros atuais, num só commit. O apt não nota nada; quem o tiver clonado terá de o clonar de novo.",
-    "historyConfirm": "Substituir o histórico",
     "stage": {
       "adding": "{repo}: a adicionar {file} ({n} de {total})",
       "store": "{repo}: a preparar os dados para as lojas de aplicações",
@@ -228,6 +226,12 @@
     "remove": "Retirar",
     "removeTitle": "Retirar {name}?",
     "removeText": "O pacote sai de {repo} e o seu ficheiro é apagado do pool. O repositório é assinado e publicado de novo.",
+    "removeManyTitle": "Remover {count} pacotes?",
+    "removeManyText": "Os pacotes saem de {repo} e os seus ficheiros são apagados do pool. O repositório é assinado e publicado uma só vez.",
+    "removeSelected": "Remover selecionados ({count})",
+    "selectShown": "Selecionar todos os pacotes mostrados",
+    "retired": "Kernels antigos retirados porque entrou um mais recente: {count}",
+    "doneWithProblems": "Concluído com problemas",
     "status": {
       "new": "Novo",
       "upgrade": "Mais recente",
@@ -236,6 +240,8 @@
       "duplicate": "Repetido",
       "wrongArch": "Arquitetura que o repositório não tem",
       "noSection": "Sem Section ou Priority: o reprepro iria ignorá-lo",
+      "tooBig": "Excede os 100 MB que o GitHub aceita",
+      "olderKernel": "Kernel mais antigo: seria retirado logo após ser adicionado",
       "invalid": "Não é um pacote válido"
     },
     "republishConfirmText": "Deseja regenerar os metadados, assinar com GPG e publicar o repositório {repo} no Git?"
@@ -308,7 +314,6 @@
   "cleanup": {
     "intro": "Manutenção e limpeza do repositório. Permite esvaziar os pacotes existentes para recomeçar do zero ou reiniciar o histórico do Git.",
     "selectRepo": "Repositório a limpar",
-    "statsTitle": "Uso de espaço em disco",
     "poolSize": "Pacotes (pool):",
     "gitSize": "Histórico Git (.git):",
     "totalSize": "Tamanho total em disco:",
@@ -322,7 +327,8 @@
     "deepCleanDesc": "Remove todos os pacotes do repositório e reinicia o histórico do Git para um único commit inicial limpo. Reduz o espaço local e remoto ao mínimo absoluto.",
     "startClean": "Executar limpeza profunda",
     "confirmTitle": "Executar limpeza profunda de {repo}?",
-    "confirmText": "Esta ação removerá todos os pacotes e reiniciará o histórico do Git para um commit limpo vazio. O repositório será reposto a zero, pronto para novos pacotes.",
+    "confirmText": "Esta ação removerá todos os pacotes e reiniciará o histórico do Git para um commit limpo vazio: todos os commits anteriores desaparecem e as propostas da equipa que esperam revisão perdem o histórico comum com o repositório, pelo que o GitHub pode fechá-las. O repositório será reposto a zero, pronto para novos pacotes.",
+    "typeToConfirm": "Escreva o nome do repositório ({repo}) para confirmar:",
     "cleaning": "A processar limpeza do repositório... Por favor, aguarde.",
     "success": "Limpeza concluída com sucesso.",
     "refresh": "Atualizar dados",
@@ -442,6 +448,8 @@
       "closePr": "A fechar o pull request #{number} no GitHub…",
       "deleteBranch": "A eliminar o ramo remoto {branch}…",
       "accepted": "Proposta aceite e publicada.",
+      "retired": "Kernels antigos retirados ({count}): {list}",
+      "saveCopy": "A guardar uma cópia dos pacotes em {dir}…",
       "checkTitle": "A verificar {count, plural, one {# pacote} other {# pacotes}}",
       "checking": "A verificar {n} de {total}: {file}"
     }
@@ -491,9 +499,11 @@
     "reasonPlaceholder": "Ex: Faltam dependências...",
     "acceptTitle": "Aceitar proposta #{number}?",
     "confirmAccept": "Aceitar e publicar",
-    "acceptExplanation": "{count} pacotes serão importados para {repo}, assinados com GPG e publicados em main.",
-    "cleanFirstLabel": "Esvaziar pacotes existentes antes de importar (Limpeza)",
-    "cleanFirstHint": "Cuidado: remove TODOS os pacotes do repositório, não só os desta proposta, e deixa apenas os que ela traz. Marque só para refazer o repositório inteiro."
+    "acceptExplanation": "{count} pacotes serão importados para {repo}, assinados com GPG e publicados em main. O commit é atribuído a quem enviou a proposta e os kernels mais antigos das mesmas variantes são retirados.",
+    "copyLabel": "Cópia dos pacotes",
+    "copyNone": "Sem cópia",
+    "copyChoose": "Escolher pasta",
+    "copyClear": "Remover"
   },
   "accounts": {
     "noKeyringTitle": "Não há porta-chaves nesta sessão",
@@ -501,18 +511,11 @@
     "title": "Contas e autenticação",
     "subtitle": "Gerencie sua conta GitHub para enviar pacotes e colaborar com a equipe.",
     "goToSend": "Ir para Enviar",
-    "connectedSuccess": "Conectado com sucesso como @{login}",
-    "disconnectedNotice": "Conta desconectada e token removido.",
-    "disconnectConfirm": "Tem certeza de que deseja desconectar sua conta GitHub e excluir o token armazenado?",
-    "testSuccess": "Conexão verificada com sucesso como @{login}",
-    "statusConnected": "Conectado",
-    "statusNotConfigured": "Não configurado",
     "publicRepos": "repositórios públicos",
     "testConnection": "Testar conexão",
     "testing": "A testar a ligação com o GitHub…",
     "connectionOk": "A ligação funciona: sessão iniciada como {login}.",
     "connectionFailed": "A ligação falhou: {error}",
-    "changeToken": "Alterar token",
     "disconnect": "Desconectar",
     "tokenExplanation": "Para enviar propostas de pacotes para repositórios remotos, você só precisa de um Personal Access Token do GitHub (classic) com permissão \"repo\". Não são necessários repositórios locais ou chaves GPG.",
     "howToGetTokenTitle": "Como obter seu token:",
@@ -552,6 +555,7 @@
     "fieldUrl": "URL Git (HTTPS ou SSH)",
     "fieldBranch": "Branch de publicação",
     "fieldDesc": "Descrição (opcional)",
-    "descPlaceholder": "Descrição opcional"
+    "descPlaceholder": "Descrição opcional",
+    "idTaken": "Já existe um destino com este identificador."
   }
 }

@@ -4,7 +4,6 @@
   import { listen, type UnlistenFn } from "@tauri-apps/api/event";
   import { getCurrentWebview } from "@tauri-apps/api/webview";
   import {
-    Package,
     FolderPlus,
     FilePlus,
     Trash2,
@@ -20,7 +19,6 @@
   import { activeRepo, repos } from "../lib/repoStore";
   import {
     type PackageList,
-    type RepoPackage,
     type Candidate,
     type RepoResult,
     type AddProgress,
@@ -39,10 +37,17 @@
   let errorMessage: string | null = null;
   let filter = "";
 
+  // The packages ticked to be taken out together, by name.
+  let marked = new Set<string>();
+
   async function load() {
     loading = true;
     try {
-      list = await api.invoke<PackageList>("list_packages");
+      const read = await api.invoke<PackageList>("list_packages");
+      list = read;
+      // What was ticked stays only while the repository still has it.
+      const names = new Set(read.packages.map((p) => p.name));
+      marked = new Set([...marked].filter((n) => names.has(n)));
     } catch (error) {
       list = null;
       errorMessage = String(error);
@@ -97,6 +102,26 @@
       p.summary.toLowerCase().includes(f)
     );
   });
+
+  // The names of the packages the list shows now (one per package, whatever
+  // its architectures), for the box that ticks them all.
+  $: shownNames = [...new Set(shown.map((p) => p.name))];
+  $: allMarked = shownNames.length > 0 && shownNames.every((n) => marked.has(n));
+  $: someMarked = shownNames.some((n) => marked.has(n));
+
+  function toggleMark(name: string, on: boolean) {
+    if (on) marked.add(name);
+    else marked.delete(name);
+    marked = marked;
+  }
+
+  function toggleShown(on: boolean) {
+    for (const name of shownNames) {
+      if (on) marked.add(name);
+      else marked.delete(name);
+    }
+    marked = marked;
+  }
 
   // What is dropped on the window, or chosen, is looked at before anything is added.
   let candidates: Candidate[] | null = null;
@@ -257,21 +282,20 @@
     }
   }
 
-  // Remove
-  let removeTarget: RepoPackage | null = null;
+  // Remove: one package, or all the ones ticked, in a single publication.
+  let removeNames: string[] | null = null;
 
   async function remove() {
-    const target = removeTarget;
-    removeTarget = null;
-    if (!target) return;
+    const names = removeNames;
+    removeNames = null;
+    if (!names || names.length === 0) return;
     busy = true;
     progress.set("busy");
     let unlisten: UnlistenFn | undefined;
     try {
       unlisten = await listen<AddProgress>("packages-progress", follow);
-      results = [
-        await api.invoke<RepoResult>("remove_package", { name: target.name }),
-      ];
+      results = [await api.invoke<RepoResult>("remove_packages", { names })];
+      marked = new Set([...marked].filter((n) => !names.includes(n)));
     } catch (error) {
       errorMessage = String(error);
     } finally {
@@ -309,16 +333,26 @@
     duplicate: "bg-surface-2 text-text-muted",
     wrongArch: "bg-danger/15 text-danger",
     noSection: "bg-danger/15 text-danger",
+    tooBig: "bg-danger/15 text-danger",
+    olderKernel: "bg-warning/15 text-warning",
     invalid: "bg-danger/15 text-danger",
   };
+
+  // The result window is called done only when nothing went wrong.
+  $: resultsClean = (results ?? []).every(
+    (r) =>
+      !r.error &&
+      r.failed.length === 0 &&
+      (r.published || r.publishError === "no-git"),
+  );
   const button =
     "flex items-center gap-1.5 px-3 py-2 rounded border border-border text-text hover:bg-surface-2 text-[0.8rem] disabled:opacity-40";
 </script>
 
 <div class="relative">
-  <!-- The search keeps room for its whole text in every language; on a narrow window the buttons go to a second row. -->
+  <!-- The search can be narrow, so the search and the buttons fit in one row at the usual width of the window; on a narrower one the buttons go to a second row. -->
   <div data-page-toolbar class="sticky top-0 z-10 bg-dark pb-3 pt-1 -mx-7 px-7 border-b border-border flex flex-wrap items-center gap-2 mb-4">
-    <div class="flex-1 min-w-[15.5rem]">
+    <div class="flex-1 min-w-[9rem]">
       <SearchInput bind:value={filter} placeholder={$_("packages.search")} />
     </div>
     <button
@@ -342,6 +376,15 @@
       <FolderPlus size={14} />
       {$_("packages.addFolder")}
     </button>
+    {#if marked.size > 0 && !busy}
+      <button
+        class="flex items-center gap-1.5 px-3 py-2 rounded bg-danger hover:bg-danger/85 text-text-bright text-[0.8rem] font-semibold"
+        on:click={() => (removeNames = [...marked])}
+      >
+        <Trash2 size={14} />
+        {$_("packages.removeSelected", { values: { count: marked.size } })}
+      </button>
+    {/if}
     {#if busy}
       <button
         class="flex items-center gap-1.5 px-3 py-2 rounded bg-danger hover:bg-danger/85 text-text-bright text-[0.8rem] font-semibold cursor-pointer transition-colors shadow-sm"
@@ -391,7 +434,15 @@
         <div
           class="{columns} px-3.5 py-2 border-b border-border text-[0.72rem] font-semibold text-text-muted"
         >
-          <span></span>
+          <input
+            type="checkbox"
+            title={$_("packages.selectShown")}
+            aria-label={$_("packages.selectShown")}
+            checked={allMarked}
+            indeterminate={someMarked && !allMarked}
+            disabled={busy}
+            on:change={(e) => toggleShown(e.currentTarget.checked)}
+          />
           {#each sortColumns as column}
             <button
               class="flex items-center gap-1 text-left hover:text-text-bright {sortBy ===
@@ -413,8 +464,14 @@
         </div>
         <div class="divide-y divide-border">
           {#each sorted as p (p.name + p.architecture)}
-            <div class="{columns} px-3.5 py-2">
-              <Package size={16} class="text-primary" />
+            <div class="{columns} px-3.5 py-2 {marked.has(p.name) ? 'bg-danger/5' : ''}">
+              <input
+                type="checkbox"
+                aria-label={p.name}
+                checked={marked.has(p.name)}
+                disabled={busy}
+                on:change={(e) => toggleMark(p.name, e.currentTarget.checked)}
+              />
               <div class="min-w-0">
                 <span
                   class="block text-text-bright font-semibold text-[0.84rem] truncate"
@@ -439,7 +496,7 @@
                 title={$_("packages.remove")}
                 aria-label={$_("packages.remove")}
                 disabled={busy}
-                on:click={() => (removeTarget = p)}
+                on:click={() => (removeNames = [p.name])}
               >
                 <Trash2 size={14} />
               </button>
@@ -608,7 +665,7 @@
 {#if results}
   <Modal
     variant="info"
-    title={$_("packages.done")}
+    title={$_(resultsClean ? "packages.done" : "packages.doneWithProblems")}
     maxWidth={560}
     onClose={() => (results = null)}
   >
@@ -630,6 +687,16 @@
                 values: { added: r.added, skipped: r.skipped },
               })}
             </p>
+            {#if r.retired && r.retired.length > 0}
+              <div class="text-[0.76rem]">
+                <p class="text-text">
+                  {$_("packages.retired", { values: { count: r.retired.length } })}
+                </p>
+                <p class="font-mono text-text-muted break-all">
+                  {r.retired.join(", ")}
+                </p>
+              </div>
+            {/if}
             {#if r.published}
               <p class="text-success text-[0.78rem]">
                 {$_("packages.published")}
@@ -657,15 +724,26 @@
   </Modal>
 {/if}
 
-{#if removeTarget}
+{#if removeNames}
   <Modal
     variant="danger"
-    title={$_("packages.removeTitle", { values: { name: removeTarget.name } })}
+    title={removeNames.length === 1
+      ? $_("packages.removeTitle", { values: { name: removeNames[0] } })
+      : $_("packages.removeManyTitle", { values: { count: removeNames.length } })}
     confirmLabel={$_("packages.remove")}
-    onClose={() => (removeTarget = null)}
+    onClose={() => (removeNames = null)}
     onConfirm={remove}
   >
-    <p>{$_("packages.removeText", { values: { repo: list?.repo ?? "" } })}</p>
+    <p>
+      {$_(removeNames.length === 1 ? "packages.removeText" : "packages.removeManyText", {
+        values: { repo: list?.repo ?? "" },
+      })}
+    </p>
+    {#if removeNames.length > 1}
+      <p class="mt-3 max-h-40 overflow-y-auto content-scroll font-mono text-[0.74rem] text-text-muted break-all">
+        {removeNames.join(", ")}
+      </p>
+    {/if}
   </Modal>
 {/if}
 

@@ -113,9 +113,12 @@
   $: createOk = nameOk && form.title.trim() !== "" && form.dir.startsWith("/") && form.gpgKey !== "" && form.architectures.length > 0;
 
   async function create() {
-    if (!createOk) return;
-    createOpen = false;
-    if (await work(() => api.invoke("create_repo", { repo: form }))) await load();
+    if (!createOk || busy) return;
+    // The form stays open if the repository cannot be made, so nothing has to be typed again.
+    if (await work(() => api.invoke("create_repo", { repo: form }))) {
+      createOpen = false;
+      await load();
+    }
   }
 
   // Edit
@@ -138,9 +141,12 @@
 
   async function saveEdit() {
     const repo = editRepo;
-    if (!repo || edit.title.trim() === "") return;
-    editRepo = null;
-    if (await work(() => api.invoke("update_repo", { name: repo.name, changes: edit }))) await load();
+    if (!repo || edit.title.trim() === "" || busy) return;
+    // The form stays open if the changes cannot be saved.
+    if (await work(() => api.invoke("update_repo", { name: repo.name, changes: edit }))) {
+      editRepo = null;
+      await load();
+    }
   }
 
   // Remove
@@ -332,7 +338,7 @@
     showIcon={false}
     title={$_("repos.createTitle")}
     confirmLabel={$_("repos.createConfirm")}
-    confirmDisabled={!createOk}
+    confirmDisabled={!createOk || busy}
     maxWidth={520}
     onClose={() => (createOpen = false)}
     onConfirm={create}
@@ -395,7 +401,7 @@
     showIcon={false}
     title={$_("repos.editTitle", { values: { name: editRepo.name } })}
     confirmLabel={$_("repos.save")}
-    confirmDisabled={edit.title.trim() === ""}
+    confirmDisabled={edit.title.trim() === "" || busy}
     maxWidth={520}
     onClose={() => (editRepo = null)}
     onConfirm={saveEdit}

@@ -14,6 +14,8 @@ fn wants_proposals(args: &[String]) -> bool {
 pub fn run() {
     // The button of the notification starts the program on Proposals.
     commands::notify::remember_start_on_proposals(wants_proposals(&std::env::args().collect::<Vec<_>>()));
+    // Starts the timer of the notifications if the session does not have it yet.
+    commands::notify::start_timer_in_background();
     tauri::Builder::default()
         // Must be the first plugin registered: it needs to intercept and
         // exit a second launch before anything else runs.
@@ -65,7 +67,7 @@ pub fn run() {
             commands::packages::scan_packages,
             commands::packages::find_debs,
             commands::packages::add_packages,
-            commands::packages::remove_package,
+            commands::packages::remove_packages,
             commands::packages::pick_deb_files,
             commands::packages::republish,
             commands::publish::publish_states,
