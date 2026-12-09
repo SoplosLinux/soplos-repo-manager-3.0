@@ -2,6 +2,18 @@
 
 All notable changes to Soplos Repo Manager are documented in this file.
 
+## [3.0.0-3] - 2026-12-09
+
+### Changed
+
+- The fixed top banner now uses the same layout as the other 3.0 Soplos
+  applications: the page icon and title stay at the head of the window, the
+  window controls float at the top right, and the page scrolls below the hero.
+- On virtual machines, WebKitGTK 2.54 keeps the renderer active and uses
+  shared-memory DMA-BUF instead of disabling DMA-BUF, avoiding blank or
+  partially painted windows.
+- The screenshot set has been updated.
+
 ## [3.0.0-2] - 2026-12-02
 
 ### Added
