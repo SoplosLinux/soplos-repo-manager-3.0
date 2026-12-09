@@ -202,6 +202,46 @@
   </screenshots>
 
   <releases>
+    <release version="3.0.0-3" date="2026-12-09">
+      <description>
+        <p>The fixed top banner now uses the same layout as the other 3.0 Soplos applications, and virtual machines use shared-memory WebKitGTK rendering to avoid blank or partially painted windows. The screenshots have been updated.</p>
+        <p xml:lang="es">La cabecera fija superior usa ahora el mismo diseño que las demás aplicaciones 3.0 de Soplos, y las máquinas virtuales usan renderizado WebKitGTK con memoria compartida para evitar ventanas vacías o dibujadas a medias. Las capturas de pantalla se han actualizado.</p>
+        <p xml:lang="fr">La bannière fixe supérieure utilise désormais la même mise en page que les autres applications 3.0 de Soplos, et les machines virtuelles utilisent le rendu WebKitGTK en mémoire partagée pour éviter les fenêtres vides ou incomplètes. Les captures d’écran ont été mises à jour.</p>
+        <p xml:lang="de">Der feste obere Bereich verwendet jetzt dasselbe Layout wie die anderen Soplos-Anwendungen 3.0, und virtuelle Maschinen verwenden WebKitGTK-Rendering im gemeinsamen Speicher, um leere oder teilweise gezeichnete Fenster zu vermeiden. Die Bildschirmfotos wurden aktualisiert.</p>
+        <p xml:lang="pt">A faixa fixa superior usa agora o mesmo esquema das outras aplicações 3.0 do Soplos, e as máquinas virtuais usam renderização WebKitGTK em memória partilhada para evitar janelas vazias ou parcialmente pintadas. As capturas de ecrã foram atualizadas.</p>
+        <p xml:lang="it">La fascia superiore fissa usa ora la stessa disposizione delle altre applicazioni 3.0 di Soplos e le macchine virtuali usano il rendering WebKitGTK in memoria condivisa per evitare finestre vuote o dipinte a metà. Gli screenshot sono stati aggiornati.</p>
+        <p xml:lang="ro">Zona fixă de sus folosește acum același aspect ca celelalte aplicații 3.0 Soplos, iar mașinile virtuale folosesc randarea WebKitGTK în memorie partajată pentru a evita ferestrele goale sau desenate parțial. Capturile de ecran au fost actualizate.</p>
+        <p xml:lang="ru">Фиксированная верхняя панель теперь использует тот же макет, что и другие приложения Soplos 3.0, а виртуальные машины используют общий буфер WebKitGTK для избежания пустых или частично отрисованных окон. Снимки экрана обновлены.</p>
+        <ul>
+          <li>Fixed: in virtual machines, WebKitGTK 2.54 keeps the renderer active and uses shared memory instead of disabling DMA-BUF.</li>
+          <li xml:lang="es">Corregido: en máquinas virtuales, WebKitGTK 2.54 mantiene el renderizador activo y usa memoria compartida en lugar de desactivar DMA-BUF.</li>
+          <li xml:lang="fr">Corrigé : dans les machines virtuelles, WebKitGTK 2.54 garde le moteur de rendu actif et utilise la mémoire partagée au lieu de désactiver DMA-BUF.</li>
+          <li xml:lang="de">Behoben: In virtuellen Maschinen hält WebKitGTK 2.54 den Renderer aktiv und verwendet gemeinsamen Speicher statt DMA-BUF zu deaktivieren.</li>
+          <li xml:lang="pt">Corrigido: em máquinas virtuais, o WebKitGTK 2.54 mantém o renderizador ativo e usa memória partilhada em vez de desativar DMA-BUF.</li>
+          <li xml:lang="it">Risolto: nelle macchine virtuali, WebKitGTK 2.54 mantiene il renderer attivo e usa memoria condivisa invece di disattivare DMA-BUF.</li>
+          <li xml:lang="ro">Corectat: în mașinile virtuale, WebKitGTK 2.54 păstrează motorul de randare activ și folosește memorie partajată în loc să dezactiveze DMA-BUF.</li>
+          <li xml:lang="ru">Исправлено: в виртуальных машинах WebKitGTK 2.54 оставляет отрисовщик активным и использует общую память вместо отключения DMA-BUF.</li>
+
+          <li>Changed: the fixed hero banner has been updated to the 3.0 Soplos layout. Window controls float at the top right and page content scrolls below the banner.</li>
+          <li xml:lang="es">Cambiado: la cabecera fija se ha actualizado al diseño 3.0 de Soplos. Los controles flotan arriba a la derecha y el contenido se desplaza bajo la cabecera.</li>
+          <li xml:lang="fr">Modifié : la bannière fixe utilise maintenant la disposition 3.0 de Soplos. Les boutons flottent en haut à droite et le contenu défile sous la bannière.</li>
+          <li xml:lang="de">Geändert: Der feste Hero-Bereich verwendet jetzt das Soplos-Layout 3.0. Die Fensterknöpfe schweben oben rechts und der Seiteninhalt läuft unter der Bannière.</li>
+          <li xml:lang="pt">Alterado: a faixa fixa foi atualizada para o esquema 3.0 do Soplos. Os controles ficam à direita no topo e o conteúdo desliza por baixo da faixa.</li>
+          <li xml:lang="it">Modificato: l’intestazione fissa è stata aggiornata al layout 3.0 di Soplos. I controlli restano in alto a destra e il contenuto scorre sotto l’intestazione.</li>
+          <li xml:lang="ro">Modificat: zona principală fixă a fost actualizată la aspectul 3.0 Soplos. Butoanele ferestrei plutesc în dreapta sus, iar conținutul se derulează sub zonă.</li>
+          <li xml:lang="ru">Изменено: фиксированная верхняя панель обновлена до макета Soplos 3.0. Кнопки окна находятся в правом верхнем углу, а содержимое прокручивается под панелью.</li>
+
+          <li>Changed: the screenshot set has been updated.</li>
+          <li xml:lang="es">Cambiado: el conjunto de capturas de pantalla se ha actualizado.</li>
+          <li xml:lang="fr">Modifié : les captures d’écran ont été mises à jour.</li>
+          <li xml:lang="de">Geändert: Die Bildschirmfotos wurden aktualisiert.</li>
+          <li xml:lang="pt">Alterado: o conjunto de capturas de ecrã foi atualizado.</li>
+          <li xml:lang="it">Modificato: la raccolta di screenshot è stata aggiornata.</li>
+          <li xml:lang="ro">Modificat: setul de capturi de ecran a fost actualizat.</li>
+          <li xml:lang="ru">Изменено: набор снимков экрана обновлён.</li>
+        </ul>
+      </description>
+    </release>
     <release version="3.0.0-2" date="2026-12-02">
       <description>
         <p>When kernels come in, by adding packages or accepting a proposal, the older kernels of the same variant go out too, the image and the headers and not only the metapackage, in the same publication. The long-term kernels and the release candidates are variants of their own.</p>

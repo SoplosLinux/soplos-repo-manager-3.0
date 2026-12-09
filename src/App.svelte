@@ -10,7 +10,7 @@
   import Sidebar from "./components/Sidebar.svelte";
   import WindowControls from "./components/WindowControls.svelte";
   import AboutDialog from "./components/AboutDialog.svelte";
-  import PageHero from "./components/PageHero.svelte";
+  import Hero from "./components/Hero.svelte";
   import JobBar from "./components/JobBar.svelte";
   import Check from "./views/Check.svelte";
   import Build from "./views/Build.svelte";
@@ -263,15 +263,7 @@
   {/if}
 
   <div class="flex-1 flex flex-col overflow-hidden min-w-0">
-    <!-- No page has a top bar: the strip over the content holds the window
-         buttons and moves the window. -->
-    {#if frameless}
-      <div class="h-7 shrink-0" data-tauri-drag-region></div>
-    {/if}
-    <!-- The banner of the page stays where it is while the page scrolls under it. -->
-    <div class="shrink-0 px-7 {frameless ? '' : 'pt-7'}">
-      <PageHero title={activeTab.title} icon={activeTab.icon} />
-    </div>
+    <Hero title={activeTab.title} icon={activeTab.icon} />
     <div
       id="main-scroll"
       class="content-scroll flex-1 overflow-y-auto px-7 pb-7"
